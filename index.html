@@ -100,11 +100,32 @@
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       background: var(--panel);
       padding: 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .batch-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      background: var(--panel);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .batch-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     input[type="text"],
@@ -145,7 +166,7 @@
     }
 
     button:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
@@ -460,14 +481,14 @@
         <div class="subtitle" id="syncStatus">กำลังโหลดข้อมูลจาก Google Sheet...</div>
       </div>
       <div class="header-actions">
-        <button class="btn btn-hold" onclick="openOtaModal(-1)">➕ เพิ่มบอร์ด / จอง OTA</button>
+        <button class="btn btn-hold" onclick="openOtaModal(-1)">➕ เพิ่มบอร์ด / ตั้งค่า Sheet ID</button>
         <a class="btn btn-ghost" id="masterSheetLink" href="#" target="_blank" rel="noopener">📊 เปิด Sheet กลาง</a>
         <button class="btn btn-primary" onclick="loadSheetData()">🔄 รีเฟรช</button>
       </div>
     </header>
 
     <div class="notice">
-      📌 <strong>การจัดการ Sheet ID และคิว OTA แบบรวมศูนย์:</strong> ทุกบอร์ดจะผูก <code>Device ID</code> คู่กับ <code>Sheet ID</code> (ชีตเก็บค่าฝุ่นของจุดนั้น) — สามารถกด <strong>✏️ แก้ไข ID</strong> เพื่อตั้งค่าหรือเปลี่ยนรหัสชีตของแต่ละบอร์ดได้โดยตรง และกด <strong>📌 จองคิวค้างตื่นรอ OTA</strong> เพื่อสั่งให้บอร์ดรอบถัดไปค้างรออัปเดตเฟิร์มแวร์ (5 นาที)
+      📌 <strong>การจัดการ Sheet ID และคิว OTA แบบรวมศูนย์:</strong> ทุกบอร์ดจะผูก <code>Device ID</code> คู่กับ <code>Sheet ID</code> (ชีตเก็บค่าฝุ่นของจุดนั้น) — สามารถกรองตามสถานะหรือ <code>Sheet ID</code>, กด <strong>✏️ แก้ไข ID</strong> เพื่อเปลี่ยนรหัสชีตของแต่ละบอร์ด และกด <strong>📌 จองคิวค้างตื่นรอ OTA</strong> เพื่อให้บอร์ดรอบถัดไปค้างรออัปเดตเฟิร์มแวร์ (5 นาที)
     </div>
 
     <div class="stats">
@@ -491,15 +512,29 @@
 
     <div class="toolbar">
       <input type="text" id="searchInput" placeholder="🔍 ค้นหาสถานที่ติดตั้ง, IP, MAC, Sheet ID หรือ Wi-Fi SSID..." oninput="renderDevices()" />
+      <select id="statusFilter" onchange="renderDevices()">
+        <option value="ALL">ทุกสถานะ</option>
+        <option value="HOLD">เฉพาะที่จองคิว OTA</option>
+        <option value="STALE">ขาดการติดต่อ (> 60 นาที)</option>
+        <option value="NO_SHEET">ยังไม่ระบุ Sheet ID</option>
+      </select>
       <select id="sheetFilter" onchange="renderDevices()">
         <option value="ALL">ทุก Sheet ID</option>
       </select>
       <select id="sensorFilter" onchange="renderDevices()">
         <option value="ALL">เซ็นเซอร์ทั้งหมด</option>
-        <option value="HOLD">เฉพาะที่จองคิว OTA</option>
         <option value="SPS30">เฉพาะ SPS30</option>
         <option value="PMS5003">เฉพาะ PMS5003</option>
       </select>
+      <button class="btn btn-ghost" onclick="resetFilters()">↺ ล้างตัวกรอง</button>
+    </div>
+
+    <div class="batch-bar">
+      <span id="filterSummary" style="color: var(--muted);">กำลังแสดง 0 รายการ</span>
+      <div class="batch-actions">
+        <button class="btn btn-hold" id="btnBatchHold" onclick="batchSetOta(true)">📌 จองคิว OTA รายการที่กรอง</button>
+        <button class="btn btn-cancel-hold" id="btnBatchUnhold" onclick="batchSetOta(false)">❌ ล้างคิว OTA รายการที่กรอง</button>
+      </div>
     </div>
 
     <div id="deviceContainer" class="grid"></div>
@@ -519,7 +554,10 @@
       </div>
       <div class="form-group">
         <label>Data Sheet ID (รหัสชีตเก็บค่าฝุ่นของเซ็นเซอร์ตัวนี้)</label>
-        <input type="text" id="mSheetId" placeholder="วาง ID หรือ URL ของ Google Sheet ได้เลย" />
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="mSheetId" placeholder="วาง ID หรือ URL ของ Google Sheet ได้เลย" />
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('mSheetId').value=''">ล้าง</button>
+        </div>
       </div>
       <div class="form-group">
         <label>WebApp URL (/exec) สำหรับจุดนี้ (ค่าเริ่มต้นใช้ WebApp กลาง)</label>
@@ -542,6 +580,7 @@
     const CENTRAL_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxjPRXW1xA-EOu89G55WuVi8Vr8aGATJJI-kF9ty5PSRXpWCXFlCtGQ0NV2tOrfbl79/exec";
 
     let allDevices = [];
+    let currentFilteredIndices = [];
     let editingIndex = -1;
 
     function showToast(msg, isError) {
@@ -569,6 +608,14 @@
     function isHoldFlag(val) {
       const s = String(val || "").trim().toUpperCase();
       return ["HOLD", "OTA", "TRUE", "1", "YES"].includes(s);
+    }
+
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("statusFilter").value = "ALL";
+      document.getElementById("sheetFilter").value = "ALL";
+      document.getElementById("sensorFilter").value = "ALL";
+      renderDevices();
     }
 
     function openOtaModal(idx) {
@@ -608,8 +655,8 @@
         showToast("กรุณากรอก Device ID (MAC Address)", true);
         return;
       }
-      if (!sheetId) {
-        showToast("กรุณากรอก Data Sheet ID ของเซ็นเซอร์ตัวนี้", true);
+      if (alsoHold && !sheetId) {
+        showToast("กรุณาระบุ Data Sheet ID ของเซ็นเซอร์ตัวนี้ก่อนจองคิว OTA", true);
         return;
       }
 
@@ -668,24 +715,81 @@
       });
     }
 
-    function sendOtaCommand({ endpointUrl, deviceId, location, sheetId, webAppUrl, holdState, onDone }) {
-      const cbName = "otaSetCb_" + Date.now();
+    async function batchSetOta(holdState) {
+      const targets = currentFilteredIndices
+        .map((idx) => ({ idx, dev: allDevices[idx] }))
+        .filter(({ dev }) => dev && dev.deviceId && (!holdState || Boolean(dev.sheetId)));
+
+      if (targets.length === 0) {
+        showToast(
+          holdState
+            ? "ไม่มีบอร์ดที่กรองอยู่พร้อม Sheet ID สำหรับจองคิว OTA"
+            : "ไม่มีบอร์ดที่กรองอยู่สำหรับล้างคิว OTA",
+          true
+        );
+        return;
+      }
+
+      const actionLabel = holdState ? "จองคิว OTA" : "ล้างคิว OTA";
+      if (!confirm(`ยืนยัน${actionLabel}ให้ ${targets.length} บอร์ดที่กำลังแสดงผลอยู่ใช่หรือไม่?`)) {
+        return;
+      }
+
+      const bHold = document.getElementById("btnBatchHold");
+      const bUnhold = document.getElementById("btnBatchUnhold");
+      bHold.disabled = true;
+      bUnhold.disabled = true;
+
+      let successCount = 0;
+      for (const item of targets) {
+        const dev = item.dev;
+        const targetEndpoint = (dev.webAppUrl && dev.webAppUrl.startsWith("http"))
+          ? dev.webAppUrl
+          : CENTRAL_WEBAPP_URL;
+
+        const ok = await new Promise((resolve) => {
+          sendOtaCommand({
+            endpointUrl: targetEndpoint,
+            deviceId: dev.deviceId,
+            location: dev.location,
+            sheetId: dev.sheetId,
+            webAppUrl: targetEndpoint,
+            holdState: holdState,
+            silentToast: true,
+            onDone: (resOk) => resolve(resOk)
+          });
+        });
+        if (ok) successCount++;
+      }
+
+      bHold.disabled = false;
+      bUnhold.disabled = false;
+      showToast(`${actionLabel}สำเร็จ ${successCount}/${targets.length} บอร์ด`, successCount === 0);
+      loadSheetData();
+    }
+
+    function sendOtaCommand({ endpointUrl, deviceId, location, sheetId, webAppUrl, holdState, silentToast, onDone }) {
+      const cbName = "otaSetCb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
       const script = document.createElement("script");
 
       window[cbName] = function (res) {
         delete window[cbName];
         script.remove();
         if (res && res.ok) {
-          showToast(
-            holdState
-              ? "📌 จองคิว OTA [Sheet: " + shortSheetId(sheetId) + "] ให้ " + (location || deviceId) + " แล้ว!"
-              : "✅ บันทึก Sheet ID [" + shortSheetId(sheetId) + "] เรียบร้อย!",
-            false
-          );
-          loadSheetData();
+          if (!silentToast) {
+            showToast(
+              holdState
+                ? "📌 จองคิว OTA [Sheet: " + shortSheetId(sheetId) + "] ให้ " + (location || deviceId) + " แล้ว!"
+                : "✅ บันทึก/อัปเดต [" + (location || deviceId) + "] เรียบร้อย!",
+              false
+            );
+            loadSheetData();
+          }
           if (onDone) onDone(true);
         } else {
-          showToast("ทำรายการไม่สำเร็จ: " + (res && res.error ? res.error : "Unknown error"), true);
+          if (!silentToast) {
+            showToast("ทำรายการไม่สำเร็จ: " + (res && res.error ? res.error : "Unknown error"), true);
+          }
           if (onDone) onDone(false);
         }
       };
@@ -693,7 +797,9 @@
       script.onerror = function () {
         delete window[cbName];
         script.remove();
-        showToast("เชื่อมต่อ Google Apps Script ไม่สำเร็จ", true);
+        if (!silentToast) {
+          showToast("เชื่อมต่อ Google Apps Script ไม่สำเร็จ", true);
+        }
         if (onDone) onDone(false);
       };
 
@@ -885,15 +991,20 @@
 
     function renderDevices() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("statusFilter").value;
       const sensorFilter = document.getElementById("sensorFilter").value;
       const sheetFilter = document.getElementById("sheetFilter").value;
       const container = document.getElementById("deviceContainer");
 
       const indexed = allDevices.map((d, idx) => ({ d, idx }));
       const filtered = indexed.filter(({ d }) => {
+        const age = formatTimeAgo(d.dateObj);
+        if (statusFilter === "HOLD" && !d.otaHold) return false;
+        if (statusFilter === "STALE" && age.mins <= 60) return false;
+        if (statusFilter === "NO_SHEET" && Boolean(d.sheetId)) return false;
+
         if (sheetFilter !== "ALL" && d.sheetId !== sheetFilter) return false;
-        if (sensorFilter === "HOLD" && !d.otaHold) return false;
-        if (sensorFilter !== "ALL" && sensorFilter !== "HOLD" && !d.sensor.toUpperCase().includes(sensorFilter)) {
+        if (sensorFilter !== "ALL" && !d.sensor.toUpperCase().includes(sensorFilter)) {
           return false;
         }
         if (!q) return true;
@@ -906,6 +1017,10 @@
           d.sensor.toLowerCase().includes(q)
         );
       });
+
+      currentFilteredIndices = filtered.map(({ idx }) => idx);
+      document.getElementById("filterSummary").innerText =
+        `กำลังแสดง ${filtered.length} จาก ${allDevices.length} บอร์ด`;
 
       if (filtered.length === 0) {
         container.className = "";
