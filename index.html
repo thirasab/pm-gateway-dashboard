@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PM Gateway - ศูนย์รวมจุดติดตั้ง & OTA</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1120;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --orange: #f97316;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --teal: #14b8a6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 16px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .header h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 8px; }
+    .header-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button:hover { opacity: 0.9; }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-secondary { background: #334155; color: #f8fafc; }
+    .btn-ota { background: var(--purple); color: #fff; }
+    .btn-sheet { background: #15803d; color: #fff; }
+
+    /* Settings Drawer */
+    .settings-box {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--blue);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 768px) {
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    /* Summary Cards */
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 768px) {
+      .summary { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+
+    /* Filter Bar */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .search-wrap { flex: 1 1 260px; max-width: 400px; }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+    .pill.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    /* Notice Banner */
+    .notice {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #bfdbfe;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    /* Device Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card.offline { border-color: rgba(239, 68, 68, 0.45); opacity: 0.9; }
+    .card.ota-armed { border-color: var(--yellow); box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.3); }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .st-online { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+    .st-offline { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    .st-ota { background: rgba(234, 179, 8, 0.2); color: #facc15; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+    .sensor-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(20, 184, 166, 0.15);
+      color: #5eead4;
+      border: 1px solid rgba(20, 184, 166, 0.3);
+    }
+
+    .loc-title { font-size: 17px; font-weight: 700; color: #fff; margin: 4px 0 2px 0; }
+    .dev-id { font-size: 11px; color: var(--muted); font-family: monospace; }
+
+    .pm-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pm-val { font-size: 26px; font-weight: 800; }
+    .pm-unit { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .pm-level { font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px; }
+
+    .meta-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+    .meta-table td { padding: 4px 0; color: var(--muted); }
+    .meta-table td:last-child { text-align: right; color: var(--text); font-family: monospace; }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .card-actions a {
+      text-decoration: none;
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+    }
+    .link-web { background: #334155; color: #f8fafc; }
+    .link-ota { background: var(--purple); color: #fff; }
+    .link-sheet { background: #1e3a2f; color: #4ade80; border: 1px solid #166534; padding: 9px 12px; }
+    .card-actions a:hover { opacity: 0.9; }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>🏭 PM Gateway Central Monitor</h1>
+        <div class="header-sub" id="lastSyncText">กำลังเชื่อมต่อ Google Apps Script...</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-primary" onclick="loadDevices()">🔄 รีเฟรช (<span id="countdown">30</span>s)</button>
+        <button class="btn-secondary" onclick="toggleSettings()">⚙️ ตั้งค่า API</button>
+      </div>
+    </div>
+
+    <div class="settings-box" id="settingsBox">
+      <div class="settings-grid">
+        <div>
+          <label for="apiUrlInput">Google Apps Script Web App URL (ลงท้ายด้วย /exec)</label>
+          <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <div>
+          <label for="sheetIdInput">Google Sheet ID (เว้นว่าง = ใช้ค่าหลักใน Script)</label>
+          <input type="text" id="sheetIdInput" placeholder="เช่น 10xmgTYIRJjH4tFBe7o1...">
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-primary" onclick="saveSettings()">💾 บันทึก</button>
+          <button class="btn-secondary" onclick="resetSettings()">ค่าเริ่มต้น</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary">
+      <div class="stat-card">
+        <div class="stat-label">จุดติดตั้งทั้งหมด</div>
+        <div class="stat-val" id="statTotal">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">ออนไลน์ (ส่งไม่เกิน 20 นาที)</div>
+        <div class="stat-val" style="color:var(--green);" id="statOnline">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">ออฟไลน์ / หลับเกินกำหนด</div>
+        <div class="stat-val" style="color:var(--red);" id="statOffline">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">PM2.5 สูงสุดในระบบ</div>
+        <div class="stat-val" style="color:var(--yellow);" id="statMaxPm">-</div>
+      </div>
+    </div>
+
+    <div class="notice">
+      💡 <b>คำแนะนำการกด OTA:</b> ปกติบอร์ดจะตื่นส่งข้อมูล ~40 วินาที แล้วปิด Wi-Fi หลับ 15 นาที หากกดปุ่ม <b>🚀 กด OTA</b> แล้วหน้าเว็บหมุนค้าง ให้กดปุ่ม <b>📄 เปิด Sheet</b> ของบอร์ดนั้น แล้วติ๊กช่อง <b>OTA_Hold</b> ในแท็บ <code>Devices</code> บอร์ดจะค้างรออัปเดตให้ 3 นาทีทันทีที่ตื่นรอบถัดไป
+    </div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="🔍 ค้นหาชื่อจุดติดตั้ง, IP, Wi-Fi หรือ MAC..." oninput="renderDevices()">
+      </div>
+      <div class="filter-pills">
+        <button class="pill active" data-filter="all" onclick="setFilter('all', this)">ทั้งหมด</button>
+        <button class="pill" data-filter="online" onclick="setFilter('online', this)">🟢 ออนไลน์</button>
+        <button class="pill" data-filter="offline" onclick="setFilter('offline', this)">🔴 ออฟไลน์</button>
+        <button class="pill" data-filter="ota" onclick="setFilter('ota', this)">🟡 รอ OTA</button>
+      </div>
+    </div>
+
+    <div class="grid" id="deviceGrid">
+      <div class="empty-state">⏳ กำลังโหลดรายการจุดติดตั้ง...</div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxC_4fEzfrlQp62CdxcDXePIFwRnvXaW9HmrR4WFDCf_Zsk-eV5KFgMPsl-jJ92C33zQ/exec";
+    const ONLINE_THRESHOLD_MIN = 20; // เกิน 20 นาทีถือว่าออฟไลน์ (รอบปกติ 15 นาที)
+
+    let allDevices = [];
+    let currentFilter = "all";
+    let timerSec = 30;
+
+    function getScriptUrl() {
+      return localStorage.getItem("pm_gas_url") || DEFAULT_SCRIPT_URL;
+    }
+
+    function getCustomSheetId() {
+      return localStorage.getItem("pm_sheet_id") || "";
+    }
+
+    function toggleSettings() {
+      const box = document.getElementById("settingsBox");
+      const isShow = box.style.display === "block";
+      if (!isShow) {
+        document.getElementById("apiUrlInput").value = getScriptUrl();
+        document.getElementById("sheetIdInput").value = getCustomSheetId();
+      }
+      box.style.display = isShow ? "none" : "block";
+    }
+
+    function saveSettings() {
+      const url = document.getElementById("apiUrlInput").value.trim();
+      let sid = document.getElementById("sheetIdInput").value.trim();
+      const match = sid.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      if (match && match[1]) sid = match[1];
+
+      if (url) localStorage.setItem("pm_gas_url", url);
+      localStorage.setItem("pm_sheet_id", sid);
+      document.getElementById("settingsBox").style.display = "none";
+      loadDevices();
+    }
+
+    function resetSettings() {
+      localStorage.removeItem("pm_gas_url");
+      localStorage.removeItem("pm_sheet_id");
+      document.getElementById("apiUrlInput").value = DEFAULT_SCRIPT_URL;
+      document.getElementById("sheetIdInput").value = "";
+      loadDevices();
+    }
+
+    function setFilter(mode, btn) {
+      currentFilter = mode;
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      renderDevices();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getPmStyle(val) {
+      const n = parseFloat(val);
+      if (!Number.isFinite(n)) return { color: "#94a3b8", bg: "rgba(148,163,184,0.15)", label: "ไม่มีข้อมูล" };
+      if (n <= 25) return { color: "#4ade80", bg: "rgba(34,197,94,0.15)", label: "ดีมาก" };
+      if (n <= 50) return { color: "#facc15", bg: "rgba(234,179,8,0.15)", label: "ปานกลาง" };
+      if (n <= 100) return { color: "#fb923c", bg: "rgba(249,115,22,0.15)", label: "เริ่มมีผล" };
+      return { color: "#f87171", bg: "rgba(239,68,68,0.18)", label: "เกินมาตรฐาน" };
+    }
+
+    function formatTimeAgo(isoStr) {
+      if (!isoStr) return { text: "-", diffMin: 99999, fullTime: "-" };
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return { text: "-", diffMin: 99999, fullTime: "-" };
+
+      const diffSec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+      const diffMin = diffSec / 60;
+
+      let ago = "";
+      if (diffSec < 60) ago = diffSec + " วินาทีที่แล้ว";
+      else if (diffMin < 60) ago = Math.floor(diffMin) + " นาทีที่แล้ว";
+      else if (diffMin < 1440) ago = Math.floor(diffMin / 60) + " ชม. " + Math.floor(diffMin % 60) + " นาทีที่แล้ว";
+      else ago = Math.floor(diffMin / 1440) + " วันที่แล้ว";
+
+      const fullTime = d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) +
+                       " (" + d.toLocaleDateString("th-TH", { day: "2-digit", month: "short" }) + ")";
+      return { text: ago, diffMin, fullTime };
+    }
+
+    function loadDevices() {
+      timerSec = 30;
+      let url = getScriptUrl();
+      const sid = getCustomSheetId();
+      if (sid) {
+        url += (url.includes("?") ? "&" : "?") + "sheetId=" + encodeURIComponent(sid);
+      }
+
+      fetch(url)
+        .then(r => {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(data => {
+          if (!data.ok) throw new Error(data.error || "API Error");
+          allDevices = Array.isArray(data.devices) ? data.devices : [];
+
+          const nowStr = new Date().toLocaleTimeString("th-TH");
+          document.getElementById("lastSyncText").innerText =
+            "อัปเดตล่าสุด: " + nowStr + " | Sheet ID: " + (data.sheetId || "-");
+
+          updateSummary();
+          renderDevices();
+        })
+        .catch(err => {
+          document.getElementById("lastSyncText").innerText = "❌ เชื่อมต่อล้มเหลว: " + err.message;
+          document.getElementById("deviceGrid").innerHTML =
+            `<div class="empty-state">
+              ❌ ดึงข้อมูลไม่สำเร็จ (${escapeHtml(err.message)})<br><br>
+              <small>ตรวจสอบว่าใน Google Apps Script ตั้งค่า <b>Who has access = Anyone (ทุกคน)</b> และกด Deploy เวอร์ชันล่าสุดแล้ว</small>
+            </div>`;
+        });
+    }
+
+    function updateSummary() {
+      let online = 0;
+      let offline = 0;
+      let maxPm = -1;
+
+      allDevices.forEach(dev => {
+        const t = formatTimeAgo(dev.lastUpdate);
+        if (t.diffMin <= ONLINE_THRESHOLD_MIN) online++;
+        else offline++;
+
+        const pm = parseFloat(dev.lastPM25);
+        if (Number.isFinite(pm) && pm > maxPm) maxPm = pm;
+      });
+
+      document.getElementById("statTotal").innerText = allDevices.length;
+      document.getElementById("statOnline").innerText = online;
+      document.getElementById("statOffline").innerText = offline;
+      document.getElementById("statMaxPm").innerText = maxPm >= 0 ? (maxPm.toFixed(1) + " µg/m³") : "-";
+    }
+
+    function renderDevices() {
+      const grid = document.getElementById("deviceGrid");
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const filtered = allDevices.filter(dev => {
+        const t = formatTimeAgo(dev.lastUpdate);
+        const isOnline = t.diffMin <= ONLINE_THRESHOLD_MIN;
+
+        if (currentFilter === "online" && !isOnline) return false;
+        if (currentFilter === "offline" && isOnline) return false;
+        if (currentFilter === "ota" && !dev.otaHold) return false;
+
+        if (q) {
+          const hay = [dev.location, dev.deviceId, dev.ip, dev.ssid, dev.sensor].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">ไม่พบข้อมูลจุดติดตั้งที่ตรงกับเงื่อนไข</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(dev => {
+        const t = formatTimeAgo(dev.lastUpdate);
+        const isOnline = t.diffMin <= ONLINE_THRESHOLD_MIN;
+        const pmNum = parseFloat(dev.lastPM25);
+        const pmText = Number.isFinite(pmNum) ? pmNum.toFixed(2) : "-";
+        const pmStyle = getPmStyle(pmNum);
+
+        let badgeClass = isOnline ? "st-online" : "st-offline";
+        let badgeText = isOnline ? "ออนไลน์" : "ออฟไลน์ / หลับ";
+        if (dev.otaHold) {
+          badgeClass = "st-ota";
+          badgeText = "ตั้งค้างรอ OTA แล้ว";
+        }
+
+        const locName = dev.location ? escapeHtml(dev.location) : "⚠️ ยังไม่ระบุจุดติดตั้ง";
+        const ip = escapeHtml(dev.ip || "-");
+        const webUrl = dev.ip ? ("http://" + encodeURI(dev.ip) + "/") : "#";
+        const otaUrl = dev.otaUrl ? encodeURI(dev.otaUrl) : (dev.ip ? ("http://" + encodeURI(dev.ip) + "/update") : "#");
+        const sheetUrl = dev.sheetId ? ("https://docs.google.com/spreadsheets/d/" + encodeURIComponent(dev.sheetId)) : "#";
+
+        return `
+          <div class="card ${isOnline ? '' : 'offline'} ${dev.otaHold ? 'ota-armed' : ''}">
+            <div>
+              <div class="card-top">
+                <span class="status-badge ${badgeClass}"><span class="dot"></span>${badgeText}</span>
+                <span class="sensor-badge">${escapeHtml(dev.sensor || "UNKNOWN")}</span>
+              </div>
+              <div class="loc-title">${locName}</div>
+              <div class="dev-id">ID: ${escapeHtml(dev.deviceId)}</div>
+            </div>
+
+            <div class="pm-box">
+              <div>
+                <span class="pm-val" style="color:${pmStyle.color};">${pmText}</span>
+                <span class="pm-unit">µg/m³ (PM2.5)</span>
+              </div>
+              <span class="pm-level" style="background:${pmStyle.bg}; color:${pmStyle.color};">${pmStyle.label}</span>
+            </div>
+
+            <table class="meta-table">
+              <tr><td>IP Address:</td><td><b>${ip}</b></td></tr>
+              <tr><td>Wi-Fi / RSSI:</td><td>${escapeHtml(dev.ssid || "-")} (${dev.rssi !== "" ? dev.rssi + " dBm" : "-"})</td></tr>
+              <tr><td>ส่งล่าสุด:</td><td>${t.text}</td></tr>
+              <tr><td>เวลา:</td><td>${t.fullTime}</td></tr>
+            </table>
+
+            <div class="card-actions">
+              <a class="link-web" href="${webUrl}" target="_blank" rel="noopener">🌐 หน้าหลัก</a>
+              <a class="link-ota" href="${otaUrl}" target="_blank" rel="noopener">🚀 กด OTA</a>
+              <a class="link-sheet" href="${sheetUrl}" target="_blank" rel="noopener" title="เปิด Google Sheet">📄 Sheet</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    setInterval(() => {
+      timerSec--;
+      if (timerSec <= 0) {
+        loadDevices();
+      } else {
+        document.getElementById("countdown").innerText = timerSec;
+      }
+    }, 1000);
+
+    window.onload = loadDevices;
+  </script>
+</body>
+</html>
