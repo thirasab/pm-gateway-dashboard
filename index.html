@@ -57,14 +57,14 @@
       transition: opacity 0.15s, transform 0.1s;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
     }
-    button:hover { opacity: 0.9; }
-    button:active { transform: scale(0.98); }
+    button:hover:not(:disabled) { opacity: 0.9; }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--blue); color: #fff; }
     .btn-secondary { background: #334155; color: #f8fafc; }
-    .btn-ota { background: var(--purple); color: #fff; }
-    .btn-sheet { background: #15803d; color: #fff; }
 
     /* Settings Drawer */
     .settings-box {
@@ -163,8 +163,8 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .card.offline { border-color: rgba(239, 68, 68, 0.45); opacity: 0.9; }
-    .card.ota-armed { border-color: var(--yellow); box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.3); }
+    .card.offline { border-color: rgba(239, 68, 68, 0.45); opacity: 0.92; }
+    .card.ota-armed { border-color: var(--yellow); box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.35); }
 
     .card-top {
       display: flex;
@@ -216,11 +216,29 @@
     .meta-table td { padding: 4px 0; color: var(--muted); }
     .meta-table td:last-child { text-align: right; color: var(--text); font-family: monospace; }
 
+    .card-actions-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .btn-hold-on {
+      width: 100%;
+      background: rgba(234, 179, 8, 0.16);
+      color: #facc15;
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      padding: 9px 12px;
+    }
+    .btn-hold-off {
+      width: 100%;
+      background: #dc2626;
+      color: #fff;
+      padding: 9px 12px;
+    }
     .card-actions {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
       gap: 8px;
-      margin-top: 4px;
     }
     .card-actions a {
       text-decoration: none;
@@ -300,7 +318,7 @@
     </div>
 
     <div class="notice">
-      💡 <b>คำแนะนำการกด OTA:</b> ปกติบอร์ดจะตื่นส่งข้อมูล ~40 วินาที แล้วปิด Wi-Fi หลับ 15 นาที หากกดปุ่ม <b>🚀 กด OTA</b> แล้วหน้าเว็บหมุนค้าง ให้กดปุ่ม <b>📄 เปิด Sheet</b> ของบอร์ดนั้น แล้วติ๊กช่อง <b>OTA_Hold</b> ในแท็บ <code>Devices</code> บอร์ดจะค้างรออัปเดตให้ 3 นาทีทันทีที่ตื่นรอบถัดไป
+      💡 <b>วิธีอัปเดต OTA เมื่อบอร์ดหลับ:</b> กดปุ่ม <b>⏳ สั่งค้างรอ OTA (รอบตื่นถัดไป)</b> บนการ์ดของจุดติดตั้งที่ต้องการ เมื่อบอร์ดตื่นส่งข้อมูลรอบถัดไป ระบบจะค้างหน้าเว็บไว้ 3 นาที พร้อมส่งลิงก์ <code>http://&lt;IP&gt;/update</code> เข้า Telegram ให้กดอัปโหลดไฟล์ <code>.bin</code> ได้ทันที
     </div>
 
     <div class="toolbar">
@@ -322,11 +340,12 @@
 
   <script>
     const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxC_4fEzfrlQp62CdxcDXePIFwRnvXaW9HmrR4WFDCf_Zsk-eV5KFgMPsl-jJ92C33zQ/exec";
-    const ONLINE_THRESHOLD_MIN = 20; // เกิน 20 นาทีถือว่าออฟไลน์ (รอบปกติ 15 นาที)
+    const ONLINE_THRESHOLD_MIN = 20;
 
     let allDevices = [];
     let currentFilter = "all";
     let timerSec = 30;
+    let isBusyUpdating = false;
 
     function getScriptUrl() {
       return localStorage.getItem("pm_gas_url") || DEFAULT_SCRIPT_URL;
@@ -409,12 +428,54 @@
       return { text: ago, diffMin, fullTime };
     }
 
+    function toggleOtaHold(deviceId, targetHold, btnEl) {
+      if (isBusyUpdating) return;
+      const dev = allDevices.find(d => d.deviceId === deviceId);
+      if (!dev) return;
+
+      isBusyUpdating = true;
+      timerSec = 30;
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerText = "⏳ กำลังส่งคำสั่ง...";
+      }
+
+      const sid = dev.sheetId || getCustomSheetId();
+      let url = getScriptUrl();
+      url += (url.includes("?") ? "&" : "?") +
+             "action=setOta" +
+             "&deviceId=" + encodeURIComponent(deviceId) +
+             "&hold=" + (targetHold ? "true" : "false") +
+             (sid ? "&sheetId=" + encodeURIComponent(sid) : "") +
+             "&_t=" + Date.now();
+
+      fetch(url)
+        .then(r => {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(res => {
+          if (!res.ok) throw new Error(res.error || "อัปเดตไม่สำเร็จ");
+          dev.otaHold = Boolean(res.otaHold);
+          renderDevices();
+        })
+        .catch(err => {
+          alert("❌ สั่งงานไม่สำเร็จ: " + err.message);
+          renderDevices();
+        })
+        .finally(() => {
+          isBusyUpdating = false;
+        });
+    }
+
     function loadDevices() {
+      if (isBusyUpdating) return;
       timerSec = 30;
       let url = getScriptUrl();
       const sid = getCustomSheetId();
+      url += (url.includes("?") ? "&" : "?") + "_t=" + Date.now();
       if (sid) {
-        url += (url.includes("?") ? "&" : "?") + "sheetId=" + encodeURIComponent(sid);
+        url += "&sheetId=" + encodeURIComponent(sid);
       }
 
       fetch(url)
@@ -502,10 +563,15 @@
         }
 
         const locName = dev.location ? escapeHtml(dev.location) : "⚠️ ยังไม่ระบุจุดติดตั้ง";
+        const safeId = escapeHtml(dev.deviceId);
         const ip = escapeHtml(dev.ip || "-");
         const webUrl = dev.ip ? ("http://" + encodeURI(dev.ip) + "/") : "#";
         const otaUrl = dev.otaUrl ? encodeURI(dev.otaUrl) : (dev.ip ? ("http://" + encodeURI(dev.ip) + "/update") : "#");
         const sheetUrl = dev.sheetId ? ("https://docs.google.com/spreadsheets/d/" + encodeURIComponent(dev.sheetId)) : "#";
+
+        const holdBtnHtml = dev.otaHold
+          ? `<button class="btn-hold-off" onclick="toggleOtaHold('${safeId}', false, this)">❌ ยกเลิกค้างรอ OTA</button>`
+          : `<button class="btn-hold-on" onclick="toggleOtaHold('${safeId}', true, this)">⏳ สั่งค้างรอ OTA (รอบตื่นถัดไป)</button>`;
 
         return `
           <div class="card ${isOnline ? '' : 'offline'} ${dev.otaHold ? 'ota-armed' : ''}">
@@ -515,7 +581,7 @@
                 <span class="sensor-badge">${escapeHtml(dev.sensor || "UNKNOWN")}</span>
               </div>
               <div class="loc-title">${locName}</div>
-              <div class="dev-id">ID: ${escapeHtml(dev.deviceId)}</div>
+              <div class="dev-id">ID: ${safeId}</div>
             </div>
 
             <div class="pm-box">
@@ -533,10 +599,13 @@
               <tr><td>เวลา:</td><td>${t.fullTime}</td></tr>
             </table>
 
-            <div class="card-actions">
-              <a class="link-web" href="${webUrl}" target="_blank" rel="noopener">🌐 หน้าหลัก</a>
-              <a class="link-ota" href="${otaUrl}" target="_blank" rel="noopener">🚀 กด OTA</a>
-              <a class="link-sheet" href="${sheetUrl}" target="_blank" rel="noopener" title="เปิด Google Sheet">📄 Sheet</a>
+            <div class="card-actions-wrap">
+              ${holdBtnHtml}
+              <div class="card-actions">
+                <a class="link-web" href="${webUrl}" target="_blank" rel="noopener">🌐 หน้าหลัก</a>
+                <a class="link-ota" href="${otaUrl}" target="_blank" rel="noopener">🚀 กด OTA</a>
+                <a class="link-sheet" href="${sheetUrl}" target="_blank" rel="noopener" title="เปิด Google Sheet">📄 Sheet</a>
+              </div>
             </div>
           </div>
         `;
@@ -544,6 +613,7 @@
     }
 
     setInterval(() => {
+      if (isBusyUpdating) return;
       timerSec--;
       if (timerSec <= 0) {
         loadDevices();
