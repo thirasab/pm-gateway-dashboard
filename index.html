@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PM Sensor Gateway — IP, Sheet ID &amp; OTA Center</title>
+  <title>PM Sensor Gateway — Monitor &amp; Pull OTA Center</title>
   <style>
     :root {
       --bg: #121417;
@@ -19,6 +19,7 @@
       --green: #3fb950;
       --red: #f85149;
       --cyan: #39c5cf;
+      --orange: #e67e22;
     }
 
     * { box-sizing: border-box; }
@@ -33,7 +34,7 @@
     }
 
     .container {
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
     }
 
@@ -170,64 +171,26 @@
       cursor: not-allowed;
     }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.1);
-    }
-
-    .btn-ota {
-      background: var(--ota);
-      color: #fff;
-    }
-
-    .btn-ota:hover {
-      background: var(--ota-hover);
-    }
-
-    .btn-hold {
-      background: #b08800;
-      color: #fff;
-    }
-
-    .btn-hold:hover {
-      background: #d29922;
-    }
-
-    .btn-cancel-hold {
-      background: #da3633;
-      color: #fff;
-    }
-
-    .btn-cancel-hold:hover {
-      background: #f85149;
-    }
-
-    .btn-sheet {
-      background: #238636;
-      color: #fff;
-    }
-
-    .btn-sheet:hover {
-      background: #2ea043;
-    }
-
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-ota { background: var(--ota); color: #fff; }
+    .btn-ota:hover { background: var(--ota-hover); }
+    .btn-hold { background: #b08800; color: #fff; }
+    .btn-hold:hover { background: #d29922; }
+    .btn-cancel-hold { background: #da3633; color: #fff; }
+    .btn-cancel-hold:hover { background: #f85149; }
+    .btn-sheet { background: #238636; color: #fff; }
+    .btn-sheet:hover { background: #2ea043; }
     .btn-ghost {
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
     }
-
-    .btn-ghost:hover {
-      border-color: var(--muted);
-    }
+    .btn-ghost:hover { border-color: var(--muted); }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
       gap: 14px;
     }
 
@@ -283,28 +246,49 @@
       border: 1px solid transparent;
     }
 
-    .badge-fresh {
-      background: rgba(63, 185, 80, 0.15);
-      color: var(--green);
-      border-color: rgba(63, 185, 80, 0.4);
+    .badge-fresh { background: rgba(63, 185, 80, 0.15); color: var(--green); border-color: rgba(63, 185, 80, 0.4); }
+    .badge-sleep { background: rgba(47, 129, 247, 0.15); color: #79c0ff; border-color: rgba(47, 129, 247, 0.4); }
+    .badge-stale { background: rgba(248, 81, 73, 0.15); color: var(--red); border-color: rgba(248, 81, 73, 0.4); }
+    .badge-hold { background: rgba(210, 153, 34, 0.2); color: #f2cc60; border-color: rgba(210, 153, 34, 0.6); }
+
+    .pm-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 10px 12px;
     }
 
-    .badge-sleep {
-      background: rgba(47, 129, 247, 0.15);
-      color: #79c0ff;
-      border-color: rgba(47, 129, 247, 0.4);
+    .pm-box.pm-mod { border-left-color: #f2cc60; }
+    .pm-box.pm-high { border-left-color: var(--orange); }
+    .pm-box.pm-crit { border-left-color: var(--red); }
+
+    .pm-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
     }
 
-    .badge-stale {
-      background: rgba(248, 81, 73, 0.15);
-      color: var(--red);
-      border-color: rgba(248, 81, 73, 0.4);
+    .pm-main {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
     }
 
-    .badge-hold {
-      background: rgba(210, 153, 34, 0.2);
-      color: #f2cc60;
-      border-color: rgba(210, 153, 34, 0.6);
+    .pm-level {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .pm-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-family: monospace;
     }
 
     .ip-row {
@@ -320,7 +304,7 @@
 
     .ip-text {
       font-family: monospace;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       color: #fff;
     }
@@ -374,7 +358,7 @@
     .card-actions .span-2 {
       grid-column: span 2;
       padding: 10px;
-      font-size: 13.5px;
+      font-size: 13px;
     }
 
     .notice {
@@ -417,7 +401,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       padding: 18px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
@@ -477,18 +461,18 @@
   <div class="container">
     <header>
       <div>
-        <h1>📡 PM Sensor Gateway — IP, Sheet ID &amp; OTA Center</h1>
+        <h1>📡 PM Sensor Gateway — Monitor &amp; Pull OTA Center</h1>
         <div class="subtitle" id="syncStatus">กำลังโหลดข้อมูลจาก Google Sheet...</div>
       </div>
       <div class="header-actions">
-        <button class="btn btn-hold" onclick="openOtaModal(-1)">➕ เพิ่มบอร์ด / ตั้งค่า Sheet ID</button>
+        <button class="btn btn-hold" onclick="openOtaModal(-1)">➕ เพิ่มบอร์ด / ตั้งค่า Pull OTA</button>
         <a class="btn btn-ghost" id="masterSheetLink" href="#" target="_blank" rel="noopener">📊 เปิด Sheet กลาง</a>
         <button class="btn btn-primary" onclick="loadSheetData()">🔄 รีเฟรช</button>
       </div>
     </header>
 
     <div class="notice">
-      📌 <strong>การจัดการ Sheet ID และคิว OTA แบบรวมศูนย์:</strong> ทุกบอร์ดจะผูก <code>Device ID</code> คู่กับ <code>Sheet ID</code> (ชีตเก็บค่าฝุ่นของจุดนั้น) — สามารถกรองตามสถานะหรือ <code>Sheet ID</code>, กด <strong>✏️ แก้ไข ID</strong> เพื่อเปลี่ยนรหัสชีตของแต่ละบอร์ด และกด <strong>📌 จองคิวค้างตื่นรอ OTA</strong> เพื่อให้บอร์ดรอบถัดไปค้างรออัปเดตเฟิร์มแวร์ (5 นาที)
+      📌 <strong>Pull OTA &amp; Monitor แบบรวมศูนย์:</strong> กำหนด <code>firmware.bin URL</code> (เช่นลิงก์ไฟล์บน GitHub Pages) เพื่อสั่งให้บอร์ดที่จองคิว OTA ดึงเฟิร์มแวร์มาอัปเดตตัวเองอัตโนมัติเมื่อตื่นขึ้น พร้อมติดตามค่าฝุ่นล่าสุด (`PM1` / `PM2.5` / `PM10`), เวอร์ชันเฟิร์มแวร์ และรหัสชีตของแต่ละจุดได้ในหน้าเดียว
     </div>
 
     <div class="stats">
@@ -501,21 +485,22 @@
         <div class="stat-val" style="color: #f2cc60;" id="statQueued">-</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">เซ็นเซอร์ SPS30</div>
-        <div class="stat-val" style="color: var(--cyan);" id="statSps">-</div>
+        <div class="stat-label">PM2.5 สูง (&gt; 50 µg/m³)</div>
+        <div class="stat-val" style="color: var(--red);" id="statHighPm">-</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">เซ็นเซอร์ PMS5003</div>
-        <div class="stat-val" style="color: #d2a8ff;" id="statPms">-</div>
+        <div class="stat-label">SPS30 / PMS5003</div>
+        <div class="stat-val" style="color: var(--cyan);" id="statSensors">-</div>
       </div>
     </div>
 
     <div class="toolbar">
-      <input type="text" id="searchInput" placeholder="🔍 ค้นหาสถานที่ติดตั้ง, IP, MAC, Sheet ID หรือ Wi-Fi SSID..." oninput="renderDevices()" />
+      <input type="text" id="searchInput" placeholder="🔍 ค้นหาสถานที่ติดตั้ง, IP, MAC, Sheet ID, FW หรือ Wi-Fi SSID..." oninput="renderDevices()" />
       <select id="statusFilter" onchange="renderDevices()">
         <option value="ALL">ทุกสถานะ</option>
         <option value="HOLD">เฉพาะที่จองคิว OTA</option>
-        <option value="STALE">ขาดการติดต่อ (> 60 นาที)</option>
+        <option value="HIGH_PM">PM2.5 เกิน 50 µg/m³</option>
+        <option value="STALE">ขาดการติดต่อ (&gt; 60 นาที)</option>
         <option value="NO_SHEET">ยังไม่ระบุ Sheet ID</option>
       </select>
       <select id="sheetFilter" onchange="renderDevices()">
@@ -540,17 +525,17 @@
     <div id="deviceContainer" class="grid"></div>
   </div>
 
-  <!-- Modal เพิ่ม/แก้ไข Sheet ID และจองคิว OTA -->
+  <!-- Modal เพิ่ม/แก้ไข Sheet ID, Pull OTA URL และจองคิว OTA -->
   <div id="otaModal" class="modal-backdrop">
     <div class="modal-box">
-      <h3 id="modalTitle">📌 ตั้งค่า Sheet ID และจองคิว OTA</h3>
+      <h3 id="modalTitle">📌 ตั้งค่า Sheet ID และ Pull OTA</h3>
       <div class="form-group">
         <label>Device ID (MAC Address ของ ESP32)</label>
         <input type="text" id="mDeviceId" placeholder="เช่น A1B2C3D4E5F6" />
       </div>
       <div class="form-group">
         <label>สถานที่ติดตั้ง (Location)</label>
-        <input type="text" id="mLocation" placeholder="เช่น CM10-11, CM9" />
+        <input type="text" id="mLocation" placeholder="เช่น CM525-09, CM10-11" />
       </div>
       <div class="form-group">
         <label>Data Sheet ID (รหัสชีตเก็บค่าฝุ่นของเซ็นเซอร์ตัวนี้)</label>
@@ -560,12 +545,16 @@
         </div>
       </div>
       <div class="form-group">
+        <label>Pull OTA Firmware URL (.bin บน GitHub Pages / HTTPS)</label>
+        <input type="text" id="mPullUrl" placeholder="https://username.github.io/repo/firmware.bin" />
+      </div>
+      <div class="form-group">
         <label>WebApp URL (/exec) สำหรับจุดนี้ (ค่าเริ่มต้นใช้ WebApp กลาง)</label>
         <input type="text" id="mWebAppUrl" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
       <div class="modal-actions">
         <button class="btn btn-ghost" onclick="closeOtaModal()">ยกเลิก</button>
-        <button class="btn btn-primary" id="mSaveOnlyBtn" onclick="submitModalOta(false)">💾 บันทึก Sheet ID</button>
+        <button class="btn btn-primary" id="mSaveOnlyBtn" onclick="submitModalOta(false)">💾 บันทึกการตั้งค่า</button>
         <button class="btn btn-hold" id="mSaveHoldBtn" onclick="submitModalOta(true)">📌 บันทึก &amp; จองคิว OTA</button>
       </div>
     </div>
@@ -578,6 +567,7 @@
     const DIRECTORY_SHEET_ID = "1A5Kg4-xpOfUCxw4o4QCZrPv3hrkYLCIlMKe64aplP7E";
     const SHEET_NAME         = "ชีต1";
     const CENTRAL_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxjPRXW1xA-EOu89G55WuVi8Vr8aGATJJI-kF9ty5PSRXpWCXFlCtGQ0NV2tOrfbl79/exec";
+    const DEFAULT_PULL_BIN_URL = ""; // ใส่ URL ของ firmware.bin บน GitHub Pages หากต้องการให้เป็นค่าเริ่มต้น
 
     let allDevices = [];
     let currentFilteredIndices = [];
@@ -592,6 +582,7 @@
     }
 
     function copyText(text, label) {
+      if (!text) return;
       navigator.clipboard.writeText(text).then(() => {
         showToast("คัดลอก " + label + " แล้ว: " + text, false);
       }).catch(() => {
@@ -610,6 +601,16 @@
       return ["HOLD", "OTA", "TRUE", "1", "YES"].includes(s);
     }
 
+    function getPmSeverity(pm25) {
+      if (pm25 === null || pm25 === undefined || isNaN(pm25)) {
+        return { cls: "", label: "ไม่มีข้อมูล", color: "#8b949e" };
+      }
+      if (pm25 >= 100) return { cls: "pm-crit", label: "🚨 วิกฤต", color: "#f85149" };
+      if (pm25 > 50)  return { cls: "pm-high", label: "🟠 สูงเกินเกณฑ์", color: "#e67e22" };
+      if (pm25 > 25)  return { cls: "pm-mod",  label: "🟡 ปานกลาง", color: "#f2cc60" };
+      return { cls: "", label: "🟢 ปกติ", color: "#3fb950" };
+    }
+
     function resetFilters() {
       document.getElementById("searchInput").value = "";
       document.getElementById("statusFilter").value = "ALL";
@@ -623,18 +624,20 @@
       const modal = document.getElementById("otaModal");
       if (idx >= 0 && allDevices[idx]) {
         const d = allDevices[idx];
-        document.getElementById("modalTitle").innerText = "📌 ตั้งค่า Sheet ID และจองคิว OTA — " + d.location;
+        document.getElementById("modalTitle").innerText = "📌 ตั้งค่า Sheet ID และ Pull OTA — " + d.location;
         document.getElementById("mDeviceId").value = d.deviceId;
         document.getElementById("mDeviceId").readOnly = true;
         document.getElementById("mLocation").value = d.location;
         document.getElementById("mSheetId").value = d.sheetId || "";
+        document.getElementById("mPullUrl").value = d.pullUrl || DEFAULT_PULL_BIN_URL;
         document.getElementById("mWebAppUrl").value = d.webAppUrl || CENTRAL_WEBAPP_URL;
       } else {
-        document.getElementById("modalTitle").innerText = "➕ เพิ่มบอร์ด / ตั้งค่า Sheet ID ล่วงหน้า";
+        document.getElementById("modalTitle").innerText = "➕ เพิ่มบอร์ด / ตั้งค่า Pull OTA ล่วงหน้า";
         document.getElementById("mDeviceId").value = "";
         document.getElementById("mDeviceId").readOnly = false;
         document.getElementById("mLocation").value = "";
         document.getElementById("mSheetId").value = "";
+        document.getElementById("mPullUrl").value = DEFAULT_PULL_BIN_URL;
         document.getElementById("mWebAppUrl").value = CENTRAL_WEBAPP_URL;
       }
       modal.classList.add("open");
@@ -648,15 +651,12 @@
       const deviceId = document.getElementById("mDeviceId").value.trim().replace(/:/g, "").toUpperCase();
       const location = document.getElementById("mLocation").value.trim();
       const sheetId = extractSheetId(document.getElementById("mSheetId").value);
+      const pullUrl = document.getElementById("mPullUrl").value.trim();
       const customUrl = document.getElementById("mWebAppUrl").value.trim();
       const targetEndpoint = (customUrl && customUrl.startsWith("http")) ? customUrl : CENTRAL_WEBAPP_URL;
 
       if (!deviceId) {
         showToast("กรุณากรอก Device ID (MAC Address)", true);
-        return;
-      }
-      if (alsoHold && !sheetId) {
-        showToast("กรุณาระบุ Data Sheet ID ของเซ็นเซอร์ตัวนี้ก่อนจองคิว OTA", true);
         return;
       }
 
@@ -670,6 +670,7 @@
         deviceId,
         location,
         sheetId,
+        pullUrl,
         webAppUrl: targetEndpoint,
         holdState: alsoHold,
         onDone: (ok) => {
@@ -687,12 +688,6 @@
         return;
       }
 
-      if (holdState && !dev.sheetId) {
-        showToast("กรุณาระบุ Sheet ID ของเซ็นเซอร์ตัวนี้ก่อนจองคิว OTA", true);
-        openOtaModal(idx);
-        return;
-      }
-
       if (btnEl) {
         btnEl.disabled = true;
         btnEl.innerText = "⏳ กำลังส่งคำสั่ง...";
@@ -707,6 +702,7 @@
         deviceId: dev.deviceId,
         location: dev.location,
         sheetId: dev.sheetId,
+        pullUrl: dev.pullUrl || DEFAULT_PULL_BIN_URL,
         webAppUrl: targetEndpoint,
         holdState: holdState,
         onDone: (ok) => {
@@ -718,15 +714,10 @@
     async function batchSetOta(holdState) {
       const targets = currentFilteredIndices
         .map((idx) => ({ idx, dev: allDevices[idx] }))
-        .filter(({ dev }) => dev && dev.deviceId && (!holdState || Boolean(dev.sheetId)));
+        .filter(({ dev }) => dev && dev.deviceId);
 
       if (targets.length === 0) {
-        showToast(
-          holdState
-            ? "ไม่มีบอร์ดที่กรองอยู่พร้อม Sheet ID สำหรับจองคิว OTA"
-            : "ไม่มีบอร์ดที่กรองอยู่สำหรับล้างคิว OTA",
-          true
-        );
+        showToast("ไม่มีบอร์ดที่กรองอยู่สำหรับทำรายการ", true);
         return;
       }
 
@@ -753,6 +744,7 @@
             deviceId: dev.deviceId,
             location: dev.location,
             sheetId: dev.sheetId,
+            pullUrl: dev.pullUrl || DEFAULT_PULL_BIN_URL,
             webAppUrl: targetEndpoint,
             holdState: holdState,
             silentToast: true,
@@ -768,7 +760,7 @@
       loadSheetData();
     }
 
-    function sendOtaCommand({ endpointUrl, deviceId, location, sheetId, webAppUrl, holdState, silentToast, onDone }) {
+    function sendOtaCommand({ endpointUrl, deviceId, location, sheetId, pullUrl, webAppUrl, holdState, silentToast, onDone }) {
       const cbName = "otaSetCb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
       const script = document.createElement("script");
 
@@ -779,8 +771,8 @@
           if (!silentToast) {
             showToast(
               holdState
-                ? "📌 จองคิว OTA [Sheet: " + shortSheetId(sheetId) + "] ให้ " + (location || deviceId) + " แล้ว!"
-                : "✅ บันทึก/อัปเดต [" + (location || deviceId) + "] เรียบร้อย!",
+                ? "📌 จองคิว OTA ให้ " + (location || deviceId) + (pullUrl ? " (Pull .bin)" : "") + " แล้ว!"
+                : "✅ บันทึกการตั้งค่า [" + (location || deviceId) + "] เรียบร้อย!",
               false
             );
             loadSheetData();
@@ -811,6 +803,8 @@
         encodeURIComponent(location || "") +
         "&sheetId=" +
         encodeURIComponent(sheetId || "") +
+        "&pullUrl=" +
+        encodeURIComponent(pullUrl || "") +
         "&webAppUrl=" +
         encodeURIComponent(webAppUrl || CENTRAL_WEBAPP_URL) +
         "&hold=" +
@@ -914,6 +908,11 @@
         const otaQueue = c[7] && c[7].v ? String(c[7].v).trim() : "";
         const sheetId = c[8] && c[8].v ? String(c[8].v).trim() : "";
         const webAppUrl = c[9] && c[9].v ? String(c[9].v).trim() : "";
+        const lastPm1 = (c[10] && c[10].v !== null && c[10].v !== "") ? Number(c[10].v) : null;
+        const lastPm25 = (c[11] && c[11].v !== null && c[11].v !== "") ? Number(c[11].v) : null;
+        const lastPm10 = (c[12] && c[12].v !== null && c[12].v !== "") ? Number(c[12].v) : null;
+        const fwVersion = c[13] && c[13].v ? String(c[13].v).trim() : "-";
+        const pullUrl = c[14] && c[14].v ? String(c[14].v).trim() : "";
 
         if (!ip && !deviceId) return;
 
@@ -928,7 +927,12 @@
           rssi,
           otaHold: isHoldFlag(otaQueue),
           sheetId,
-          webAppUrl
+          webAppUrl,
+          lastPm1: Number.isFinite(lastPm1) ? lastPm1 : null,
+          lastPm25: Number.isFinite(lastPm25) ? lastPm25 : null,
+          lastPm10: Number.isFinite(lastPm10) ? lastPm10 : null,
+          fwVersion,
+          pullUrl
         });
       });
 
@@ -974,19 +978,21 @@
 
     function updateStats() {
       let queuedCount = 0;
+      let highPmCount = 0;
       let spsCount = 0;
       let pmsCount = 0;
 
       allDevices.forEach((d) => {
         if (d.otaHold) queuedCount++;
+        if (d.lastPm25 !== null && d.lastPm25 > 50) highPmCount++;
         if (d.sensor.toUpperCase().includes("SPS30")) spsCount++;
         if (d.sensor.toUpperCase().includes("PMS5003")) pmsCount++;
       });
 
       document.getElementById("statTotal").innerText = allDevices.length;
       document.getElementById("statQueued").innerText = queuedCount;
-      document.getElementById("statSps").innerText = spsCount;
-      document.getElementById("statPms").innerText = pmsCount;
+      document.getElementById("statHighPm").innerText = highPmCount;
+      document.getElementById("statSensors").innerText = `${spsCount} / ${pmsCount}`;
     }
 
     function renderDevices() {
@@ -1000,6 +1006,7 @@
       const filtered = indexed.filter(({ d }) => {
         const age = formatTimeAgo(d.dateObj);
         if (statusFilter === "HOLD" && !d.otaHold) return false;
+        if (statusFilter === "HIGH_PM" && !(d.lastPm25 !== null && d.lastPm25 > 50)) return false;
         if (statusFilter === "STALE" && age.mins <= 60) return false;
         if (statusFilter === "NO_SHEET" && Boolean(d.sheetId)) return false;
 
@@ -1013,6 +1020,7 @@
           d.ip.toLowerCase().includes(q) ||
           d.deviceId.toLowerCase().includes(q) ||
           d.sheetId.toLowerCase().includes(q) ||
+          d.fwVersion.toLowerCase().includes(q) ||
           d.ssid.toLowerCase().includes(q) ||
           d.sensor.toLowerCase().includes(q)
         );
@@ -1042,6 +1050,11 @@
             badgeText = "💤 รอรอบถัดไป (" + age.text + ")";
           }
 
+          const pmInfo = getPmSeverity(d.lastPm25);
+          const pm25Display = d.lastPm25 !== null ? d.lastPm25.toFixed(2) + " µg/m³" : "- µg/m³";
+          const pm1Display = d.lastPm1 !== null ? d.lastPm1.toFixed(2) : "-";
+          const pm10Display = d.lastPm10 !== null ? d.lastPm10.toFixed(2) : "-";
+
           const cleanIp = escapeHtml(d.ip);
           const cleanDevId = escapeHtml(d.deviceId);
           const cleanSheetId = escapeHtml(d.sheetId);
@@ -1053,9 +1066,15 @@
             ? `<span class="badge badge-hold">📌 จองคิว OTA รอบถัดไป</span>`
             : "";
 
+          const queueLabel = d.otaHold
+            ? "❌ ยกเลิกคิวจอง OTA"
+            : d.pullUrl
+              ? "🚀 จองคิว Pull OTA (.bin อัตโนมัติ)"
+              : "📌 จองคิวค้างตื่นรอ OTA";
+
           const queueButton = d.otaHold
-            ? `<button class="btn btn-cancel-hold span-2" onclick="toggleOtaQueue(${idx}, false, this)">❌ ยกเลิกคิวจอง OTA</button>`
-            : `<button class="btn btn-hold span-2" onclick="toggleOtaQueue(${idx}, true, this)">📌 จองคิวค้างตื่นรอ OTA (Sheet: ${escapeHtml(shortSheetId(d.sheetId))})</button>`;
+            ? `<button class="btn btn-cancel-hold span-2" onclick="toggleOtaQueue(${idx}, false, this)">${queueLabel}</button>`
+            : `<button class="btn btn-hold span-2" onclick="toggleOtaQueue(${idx}, true, this)">${queueLabel}</button>`;
 
           const dataSheetBtn = d.sheetId
             ? `<a class="btn btn-sheet span-2" href="https://docs.google.com/spreadsheets/d/${cleanSheetId}/edit" target="_blank" rel="noopener">📄 เปิด Sheet ค่าฝุ่น (${escapeHtml(shortSheetId(d.sheetId))})</a>`
@@ -1066,12 +1085,20 @@
               <div class="card-top">
                 <div>
                   <h2 class="loc-title">📍 ${escapeHtml(d.location)}</h2>
-                  <div class="dev-id">MAC: ${cleanDevId || "-"}</div>
+                  <div class="dev-id">MAC: ${cleanDevId || "-"} | FW: ${escapeHtml(d.fwVersion)}</div>
                 </div>
                 <div class="badge-col">
                   <span class="badge ${badgeClass}">${badgeText}</span>
                   ${holdBadge}
                 </div>
+              </div>
+
+              <div class="pm-box ${pmInfo.cls}">
+                <div class="pm-head">
+                  <span class="pm-main">PM2.5: ${pm25Display}</span>
+                  <span class="pm-level" style="color:${pmInfo.color};">${pmInfo.label}</span>
+                </div>
+                <div class="pm-sub">PM1: ${pm1Display} | PM10: ${pm10Display} µg/m³</div>
               </div>
 
               <div class="ip-row">
@@ -1094,13 +1121,13 @@
                     <span title="${cleanSheetId}" style="color:${d.sheetId ? "#79c0ff" : "#f85149"};">${escapeHtml(shortSheetId(d.sheetId))}</span>
                     <div class="sheet-id-actions">
                       ${d.sheetId ? `<button class="btn-ghost" style="padding: 3px 7px; font-size: 11px;" onclick="copyText('${cleanSheetId}', 'Sheet ID')">📋 Copy</button>` : ""}
-                      <button class="btn-ghost" style="padding: 3px 7px; font-size: 11px;" onclick="openOtaModal(${idx})">✏️ แก้ไข ID</button>
+                      <button class="btn-ghost" style="padding: 3px 7px; font-size: 11px;" onclick="openOtaModal(${idx})">✏️ แก้ไข / Pull URL</button>
                     </div>
                   </div>
                 </div>
                 <div class="meta-item" style="grid-column: span 2;">
-                  <span>อัปเดตล่าสุดใน Sheet</span>
-                  <strong>${escapeHtml(d.lastUpdateText)}</strong>
+                  <span>Pull .bin URL: <strong>${d.pullUrl ? escapeHtml(d.pullUrl) : "-"}</strong></span>
+                  <span style="margin-top:4px;">อัปเดตล่าสุด: <strong>${escapeHtml(d.lastUpdateText)}</strong></span>
                 </div>
               </div>
 
