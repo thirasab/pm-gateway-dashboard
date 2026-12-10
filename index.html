@@ -75,17 +75,13 @@
       padding: 16px;
       margin-bottom: 16px;
     }
-    .settings-grid {
-      display: grid;
-      grid-template-columns: 2fr 1fr auto;
-      gap: 10px;
-      align-items: end;
-    }
-    @media (max-width: 768px) {
-      .settings-grid { grid-template-columns: 1fr; }
+    .settings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-    input[type="text"] {
+    input[type="text"], textarea, select {
       width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
@@ -93,6 +89,46 @@
       background: var(--surface-2);
       color: var(--text);
       font-size: 13px;
+      font-family: inherit;
+    }
+    textarea {
+      font-family: monospace;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+    .settings-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Error Warning Banner */
+    .warn-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      margin-bottom: 16px;
+      line-height: 1.5;
     }
 
     /* Summary Cards */
@@ -123,7 +159,14 @@
       gap: 10px;
       margin-bottom: 16px;
     }
-    .search-wrap { flex: 1 1 260px; max-width: 400px; }
+    .search-group {
+      display: flex;
+      gap: 8px;
+      flex: 1 1 360px;
+      flex-wrap: wrap;
+    }
+    .search-group input { flex: 2 1 200px; }
+    .search-group select { flex: 1 1 160px; }
     .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .pill {
       background: var(--surface);
@@ -277,30 +320,38 @@
       </div>
       <div class="header-actions">
         <button class="btn-primary" onclick="loadDevices()">🔄 รีเฟรช (<span id="countdown">30</span>s)</button>
-        <button class="btn-secondary" onclick="toggleSettings()">⚙️ ตั้งค่า API</button>
+        <button class="btn-secondary" onclick="toggleSettings()">⚙️ ตั้งค่า API & Sheet IDs</button>
       </div>
     </div>
 
     <div class="settings-box" id="settingsBox">
-      <div class="settings-grid">
+      <div class="settings-stack">
         <div>
           <label for="apiUrlInput">Google Apps Script Web App URL (ลงท้ายด้วย /exec)</label>
           <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
         </div>
         <div>
-          <label for="sheetIdInput">Google Sheet ID (เว้นว่าง = ใช้ค่าหลักใน Script)</label>
-          <input type="text" id="sheetIdInput" placeholder="เช่น 10xmgTYIRJjH4tFBe7o1...">
+          <label for="sheetIdsInput">รายการ Google Sheet ID หรือ URL เต็ม (ใส่ได้หลายไฟล์ แยกด้วยขึ้นบรรทัดใหม่ หรือเครื่องหมาย ,)</label>
+          <textarea id="sheetIdsInput" rows="3" placeholder="วางรหัส Sheet ID หรือลิงก์ Google Sheet ทีละบรรทัด เช่น&#10;https://docs.google.com/spreadsheets/d/1bIhPkV5zMd7uqbgSd6D_n9m8KxUPuIZjLZQyyv_s9sQ/edit&#10;รหัส_Sheet_ID_ตัวที่_2"></textarea>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn-primary" onclick="saveSettings()">💾 บันทึก</button>
-          <button class="btn-secondary" onclick="resetSettings()">ค่าเริ่มต้น</button>
+        <div class="settings-footer">
+          <label class="checkbox-row">
+            <input type="checkbox" id="includeDefaultChk" checked>
+            <span>รวม Sheet หลัก (Default ของ Apps Script) ด้วยเสมอ</span>
+          </label>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-primary" onclick="saveSettings()">💾 บันทึก & โหลดข้อมูล</button>
+            <button class="btn-secondary" onclick="resetSettings()">ล้างค่าที่เพิ่ม</button>
+          </div>
         </div>
       </div>
     </div>
 
+    <div class="warn-banner" id="warnBanner"></div>
+
     <div class="summary">
       <div class="stat-card">
-        <div class="stat-label">จุดติดตั้งทั้งหมด</div>
+        <div class="stat-label">จุดติดตั้งทั้งหมด (<span id="statSheetCount">0</span> Sheet)</div>
         <div class="stat-val" id="statTotal">-</div>
       </div>
       <div class="stat-card">
@@ -322,8 +373,11 @@
     </div>
 
     <div class="toolbar">
-      <div class="search-wrap">
+      <div class="search-group">
         <input type="text" id="searchInput" placeholder="🔍 ค้นหาชื่อจุดติดตั้ง, IP, Wi-Fi หรือ MAC..." oninput="renderDevices()">
+        <select id="sheetFilterSelect" onchange="renderDevices()">
+          <option value="all">📄 ทุกไฟล์ Sheet</option>
+        </select>
       </div>
       <div class="filter-pills">
         <button class="pill active" data-filter="all" onclick="setFilter('all', this)">ทั้งหมด</button>
@@ -343,6 +397,7 @@
     const ONLINE_THRESHOLD_MIN = 20;
 
     let allDevices = [];
+    let loadedSheets = [];
     let currentFilter = "all";
     let timerSec = 30;
     let isBusyUpdating = false;
@@ -351,8 +406,33 @@
       return localStorage.getItem("pm_gas_url") || DEFAULT_SCRIPT_URL;
     }
 
-    function getCustomSheetId() {
-      return localStorage.getItem("pm_sheet_id") || "";
+    function parseSheetIds(rawText) {
+      if (!rawText) return [];
+      const parts = String(rawText).split(/[\n,]+/);
+      const unique = new Set();
+      parts.forEach(item => {
+        let val = item.trim();
+        if (!val) return;
+        const match = val.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+        if (match && match[1]) val = match[1];
+        if (val) unique.add(val);
+      });
+      return Array.from(unique);
+    }
+
+    function getSavedSheetIds() {
+      // รองรับการย้ายค่าจากคีย์เก่า pm_sheet_id อัตโนมัติ
+      const legacy = localStorage.getItem("pm_sheet_id");
+      if (legacy && !localStorage.getItem("pm_sheet_ids")) {
+        localStorage.setItem("pm_sheet_ids", legacy);
+        localStorage.removeItem("pm_sheet_id");
+      }
+      return parseSheetIds(localStorage.getItem("pm_sheet_ids") || "");
+    }
+
+    function getIncludeDefault() {
+      const val = localStorage.getItem("pm_include_default");
+      return val === null ? true : (val === "true");
     }
 
     function toggleSettings() {
@@ -360,28 +440,34 @@
       const isShow = box.style.display === "block";
       if (!isShow) {
         document.getElementById("apiUrlInput").value = getScriptUrl();
-        document.getElementById("sheetIdInput").value = getCustomSheetId();
+        document.getElementById("sheetIdsInput").value = getSavedSheetIds().join("\n");
+        document.getElementById("includeDefaultChk").checked = getIncludeDefault();
       }
       box.style.display = isShow ? "none" : "block";
     }
 
     function saveSettings() {
       const url = document.getElementById("apiUrlInput").value.trim();
-      let sid = document.getElementById("sheetIdInput").value.trim();
-      const match = sid.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-      if (match && match[1]) sid = match[1];
+      const ids = parseSheetIds(document.getElementById("sheetIdsInput").value);
+      const includeDef = document.getElementById("includeDefaultChk").checked;
 
       if (url) localStorage.setItem("pm_gas_url", url);
-      localStorage.setItem("pm_sheet_id", sid);
+      localStorage.setItem("pm_sheet_ids", ids.join("\n"));
+      localStorage.setItem("pm_include_default", includeDef ? "true" : "false");
+
+      document.getElementById("sheetIdsInput").value = ids.join("\n");
       document.getElementById("settingsBox").style.display = "none";
       loadDevices();
     }
 
     function resetSettings() {
       localStorage.removeItem("pm_gas_url");
+      localStorage.removeItem("pm_sheet_ids");
       localStorage.removeItem("pm_sheet_id");
+      localStorage.setItem("pm_include_default", "true");
       document.getElementById("apiUrlInput").value = DEFAULT_SCRIPT_URL;
-      document.getElementById("sheetIdInput").value = "";
+      document.getElementById("sheetIdsInput").value = "";
+      document.getElementById("includeDefaultChk").checked = true;
       loadDevices();
     }
 
@@ -397,7 +483,13 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function shortSheetId(id) {
+      if (!id) return "-";
+      return id.length > 14 ? (id.substring(0, 6) + "..." + id.slice(-5)) : id;
     }
 
     function getPmStyle(val) {
@@ -428,9 +520,9 @@
       return { text: ago, diffMin, fullTime };
     }
 
-    function toggleOtaHold(deviceId, targetHold, btnEl) {
+    function toggleOtaHold(deviceId, sheetId, targetHold, btnEl) {
       if (isBusyUpdating) return;
-      const dev = allDevices.find(d => d.deviceId === deviceId);
+      const dev = allDevices.find(d => d.deviceId === deviceId && (d.sheetId || "") === (sheetId || ""));
       if (!dev) return;
 
       isBusyUpdating = true;
@@ -440,13 +532,12 @@
         btnEl.innerText = "⏳ กำลังส่งคำสั่ง...";
       }
 
-      const sid = dev.sheetId || getCustomSheetId();
       let url = getScriptUrl();
       url += (url.includes("?") ? "&" : "?") +
              "action=setOta" +
              "&deviceId=" + encodeURIComponent(deviceId) +
              "&hold=" + (targetHold ? "true" : "false") +
-             (sid ? "&sheetId=" + encodeURIComponent(sid) : "") +
+             (sheetId ? "&sheetId=" + encodeURIComponent(sheetId) : "") +
              "&_t=" + Date.now();
 
       fetch(url)
@@ -468,40 +559,115 @@
         });
     }
 
-    function loadDevices() {
-      if (isBusyUpdating) return;
-      timerSec = 30;
-      let url = getScriptUrl();
-      const sid = getCustomSheetId();
-      url += (url.includes("?") ? "&" : "?") + "_t=" + Date.now();
+    function fetchSingleSheet(baseUrl, sid) {
+      let url = baseUrl + (baseUrl.includes("?") ? "&" : "?") + "_t=" + Date.now();
       if (sid) {
         url += "&sheetId=" + encodeURIComponent(sid);
       }
-
-      fetch(url)
+      return fetch(url)
         .then(r => {
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.json();
         })
         .then(data => {
           if (!data.ok) throw new Error(data.error || "API Error");
-          allDevices = Array.isArray(data.devices) ? data.devices : [];
+          return {
+            requestedId: sid || "DEFAULT",
+            resolvedId: data.sheetId || sid || "",
+            devices: Array.isArray(data.devices) ? data.devices : []
+          };
+        });
+    }
+
+    function loadDevices() {
+      if (isBusyUpdating) return;
+      timerSec = 30;
+
+      const baseUrl = getScriptUrl();
+      const extraIds = getSavedSheetIds();
+      const includeDef = getIncludeDefault();
+
+      const targets = [];
+      if (includeDef || extraIds.length === 0) {
+        targets.push(""); // ค่าว่าง = ใช้ DEFAULT_SPREADSHEET_ID ใน Apps Script
+      }
+      extraIds.forEach(id => targets.push(id));
+
+      Promise.allSettled(targets.map(sid => fetchSingleSheet(baseUrl, sid)))
+        .then(results => {
+          const mergedMap = new Map();
+          const okSheetSet = new Set();
+          const errors = [];
+
+          results.forEach((res, idx) => {
+            const reqLabel = targets[idx] ? shortSheetId(targets[idx]) : "Sheet หลัก (Default)";
+            if (res.status === "fulfilled") {
+              const { resolvedId, devices } = res.value;
+              if (resolvedId) okSheetSet.add(resolvedId);
+
+              devices.forEach(dev => {
+                const effectiveSheetId = dev.sheetId || resolvedId;
+                dev.sheetId = effectiveSheetId;
+                const dedupKey = dev.deviceId;
+
+                if (!mergedMap.has(dedupKey)) {
+                  mergedMap.set(dedupKey, dev);
+                } else {
+                  // หากเจอ deviceId ซ้ำกัน ให้เลือกข้อมูลที่อัปเดตล่าสุด
+                  const prev = mergedMap.get(dedupKey);
+                  const prevTime = prev.lastUpdate ? new Date(prev.lastUpdate).getTime() : 0;
+                  const currTime = dev.lastUpdate ? new Date(dev.lastUpdate).getTime() : 0;
+                  if (currTime >= prevTime) {
+                    mergedMap.set(dedupKey, dev);
+                  }
+                }
+              });
+            } else {
+              errors.push(reqLabel + ": " + (res.reason ? res.reason.message : "Error"));
+            }
+          });
+
+          allDevices = Array.from(mergedMap.values());
+          loadedSheets = Array.from(okSheetSet);
+
+          const warnEl = document.getElementById("warnBanner");
+          if (errors.length > 0) {
+            warnEl.style.display = "block";
+            warnEl.innerHTML = "⚠️ ดึงข้อมูลบาง Sheet ไม่สำเร็จ (" + errors.length + "/" + targets.length + "): " +
+                               escapeHtml(errors.join(" | "));
+          } else {
+            warnEl.style.display = "none";
+          }
 
           const nowStr = new Date().toLocaleTimeString("th-TH");
           document.getElementById("lastSyncText").innerText =
-            "อัปเดตล่าสุด: " + nowStr + " | Sheet ID: " + (data.sheetId || "-");
+            "อัปเดตล่าสุด: " + nowStr + " | โหลดสำเร็จ " + (targets.length - errors.length) + "/" + targets.length + " ไฟล์ Sheet";
 
+          updateSheetDropdown();
           updateSummary();
           renderDevices();
-        })
-        .catch(err => {
-          document.getElementById("lastSyncText").innerText = "❌ เชื่อมต่อล้มเหลว: " + err.message;
-          document.getElementById("deviceGrid").innerHTML =
-            `<div class="empty-state">
-              ❌ ดึงข้อมูลไม่สำเร็จ (${escapeHtml(err.message)})<br><br>
-              <small>ตรวจสอบว่าใน Google Apps Script ตั้งค่า <b>Who has access = Anyone (ทุกคน)</b> และกด Deploy เวอร์ชันล่าสุดแล้ว</small>
-            </div>`;
         });
+    }
+
+    function updateSheetDropdown() {
+      const sel = document.getElementById("sheetFilterSelect");
+      const prevVal = sel.value;
+
+      const sheetIds = new Set(loadedSheets);
+      allDevices.forEach(d => { if (d.sheetId) sheetIds.add(d.sheetId); });
+
+      let html = `<option value="all">📄 ทุกไฟล์ Sheet (${sheetIds.size})</option>`;
+      sheetIds.forEach(sid => {
+        // หาชื่อจุดติดตั้งใน Sheet นี้มาประกอบให้จำง่ายขึ้น
+        const sampleDevs = allDevices.filter(d => d.sheetId === sid && d.location).map(d => d.location);
+        const hint = sampleDevs.length > 0 ? (" - " + sampleDevs[0] + (sampleDevs.length > 1 ? " +" + (sampleDevs.length - 1) : "")) : "";
+        html += `<option value="${escapeHtml(sid)}">📄 ${escapeHtml(shortSheetId(sid) + hint)}</option>`;
+      });
+
+      sel.innerHTML = html;
+      if (Array.from(sel.options).some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      }
     }
 
     function updateSummary() {
@@ -518,6 +684,10 @@
         if (Number.isFinite(pm) && pm > maxPm) maxPm = pm;
       });
 
+      const sheetSet = new Set(loadedSheets);
+      allDevices.forEach(d => { if (d.sheetId) sheetSet.add(d.sheetId); });
+
+      document.getElementById("statSheetCount").innerText = sheetSet.size;
       document.getElementById("statTotal").innerText = allDevices.length;
       document.getElementById("statOnline").innerText = online;
       document.getElementById("statOffline").innerText = offline;
@@ -527,17 +697,19 @@
     function renderDevices() {
       const grid = document.getElementById("deviceGrid");
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const selectedSheet = document.getElementById("sheetFilterSelect").value;
 
       const filtered = allDevices.filter(dev => {
         const t = formatTimeAgo(dev.lastUpdate);
         const isOnline = t.diffMin <= ONLINE_THRESHOLD_MIN;
 
+        if (selectedSheet !== "all" && (dev.sheetId || "") !== selectedSheet) return false;
         if (currentFilter === "online" && !isOnline) return false;
         if (currentFilter === "offline" && isOnline) return false;
         if (currentFilter === "ota" && !dev.otaHold) return false;
 
         if (q) {
-          const hay = [dev.location, dev.deviceId, dev.ip, dev.ssid, dev.sensor].join(" ").toLowerCase();
+          const hay = [dev.location, dev.deviceId, dev.ip, dev.ssid, dev.sensor, dev.sheetId].join(" ").toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -564,14 +736,15 @@
 
         const locName = dev.location ? escapeHtml(dev.location) : "⚠️ ยังไม่ระบุจุดติดตั้ง";
         const safeId = escapeHtml(dev.deviceId);
+        const safeSheetId = escapeHtml(dev.sheetId || "");
         const ip = escapeHtml(dev.ip || "-");
         const webUrl = dev.ip ? ("http://" + encodeURI(dev.ip) + "/") : "#";
         const otaUrl = dev.otaUrl ? encodeURI(dev.otaUrl) : (dev.ip ? ("http://" + encodeURI(dev.ip) + "/update") : "#");
         const sheetUrl = dev.sheetId ? ("https://docs.google.com/spreadsheets/d/" + encodeURIComponent(dev.sheetId)) : "#";
 
         const holdBtnHtml = dev.otaHold
-          ? `<button class="btn-hold-off" onclick="toggleOtaHold('${safeId}', false, this)">❌ ยกเลิกค้างรอ OTA</button>`
-          : `<button class="btn-hold-on" onclick="toggleOtaHold('${safeId}', true, this)">⏳ สั่งค้างรอ OTA (รอบตื่นถัดไป)</button>`;
+          ? `<button class="btn-hold-off" onclick="toggleOtaHold('${safeId}', '${safeSheetId}', false, this)">❌ ยกเลิกค้างรอ OTA</button>`
+          : `<button class="btn-hold-on" onclick="toggleOtaHold('${safeId}', '${safeSheetId}', true, this)">⏳ สั่งค้างรอ OTA (รอบตื่นถัดไป)</button>`;
 
         return `
           <div class="card ${isOnline ? '' : 'offline'} ${dev.otaHold ? 'ota-armed' : ''}">
@@ -595,8 +768,8 @@
             <table class="meta-table">
               <tr><td>IP Address:</td><td><b>${ip}</b></td></tr>
               <tr><td>Wi-Fi / RSSI:</td><td>${escapeHtml(dev.ssid || "-")} (${dev.rssi !== "" ? dev.rssi + " dBm" : "-"})</td></tr>
-              <tr><td>ส่งล่าสุด:</td><td>${t.text}</td></tr>
-              <tr><td>เวลา:</td><td>${t.fullTime}</td></tr>
+              <tr><td>Sheet ไฟล์:</td><td title="${safeSheetId}">${escapeHtml(shortSheetId(dev.sheetId))}</td></tr>
+              <tr><td>ส่งล่าสุด:</td><td>${t.text} (${t.fullTime})</td></tr>
             </table>
 
             <div class="card-actions-wrap">
