@@ -15,8 +15,8 @@
       --accent: #2f81f7;
       --ota: #8957e5;
       --ota-hover: #a371f7;
+      --hold: #d29922;
       --green: #3fb950;
-      --yellow: #d29922;
       --red: #f85149;
       --cyan: #39c5cf;
     }
@@ -122,12 +122,19 @@
       transition: 0.15s ease;
       white-space: nowrap;
     }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { filter: brightness(1.1); }
 
     .btn-ota { background: var(--ota); color: #fff; }
     .btn-ota:hover { background: var(--ota-hover); }
+
+    .btn-hold { background: #b08800; color: #fff; }
+    .btn-hold:hover { background: #d29922; }
+
+    .btn-cancel-hold { background: #da3633; color: #fff; }
+    .btn-cancel-hold:hover { background: #f85149; }
 
     .btn-ghost {
       background: var(--card);
@@ -138,7 +145,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
       gap: 14px;
     }
 
@@ -153,7 +160,10 @@
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
     }
 
-    .device-card:hover { border-color: #484f58; }
+    .device-card.is-queued {
+      border-color: var(--hold);
+      box-shadow: 0 0 0 1px rgba(210, 153, 34, 0.4);
+    }
 
     .card-top {
       display: flex;
@@ -176,6 +186,13 @@
       margin-top: 2px;
     }
 
+    .badge-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
     .badge {
       font-size: 11px;
       font-weight: 700;
@@ -187,6 +204,7 @@
     .badge-fresh { background: rgba(63, 185, 80, 0.15); color: var(--green); border-color: rgba(63, 185, 80, 0.4); }
     .badge-sleep { background: rgba(47, 129, 247, 0.15); color: #79c0ff; border-color: rgba(47, 129, 247, 0.4); }
     .badge-stale { background: rgba(248, 81, 73, 0.15); color: var(--red); border-color: rgba(248, 81, 73, 0.4); }
+    .badge-hold  { background: rgba(210, 153, 34, 0.2); color: #f2cc60; border-color: rgba(210, 153, 34, 0.6); }
 
     .ip-row {
       background: var(--bg);
@@ -226,12 +244,12 @@
       margin-top: auto;
     }
 
-    .card-actions .btn-ota { grid-column: span 2; padding: 10px; font-size: 14px; }
+    .card-actions .span-2 { grid-column: span 2; padding: 10px; font-size: 13.5px; }
 
     .notice {
-      background: rgba(210, 153, 34, 0.12);
-      border: 1px solid rgba(210, 153, 34, 0.4);
-      color: #e3b341;
+      background: rgba(137, 87, 229, 0.12);
+      border: 1px solid rgba(137, 87, 229, 0.45);
+      color: #d2a8ff;
       padding: 10px 14px;
       border-radius: 8px;
       font-size: 12px;
@@ -280,7 +298,7 @@
     </header>
 
     <div class="notice">
-      💡 <strong>คำแนะนำก่อนกดอัปเดต OTA:</strong> บอร์ด ESP32 จะเข้าโหมดหลับ (Sleep) ทุก 15 นาทีเพื่อประหยัดพลังงาน — หากคลิกลิงก์ OTA แล้วหน้าเว็บยังไม่ตอบสนอง ให้รอจังหวะบอร์ดตื่น หรือกดปุ่ม <strong>⚡ Read Now</strong> / <strong>⏳ Pause OTA</strong> บนหน้า Dashboard ของบอร์ดเพื่อล็อกให้บอร์ดตื่นค้างไว้ 3 นาทีก่อนอัปโหลดไฟล์ <code>.bin</code>
+      📌 <strong>วิธีใช้ระบบจองคิว OTA ล่วงหน้า:</strong> กดปุ่ม <strong>📌 จองคิวค้างตื่นรอ OTA (5 นาที)</strong> ที่การ์ดของบอร์ดที่ต้องการอัปเดต — เมื่อถึงรอบตื่นถัดไป บอร์ดจะค้างตื่นอัตโนมัติ 5 นาทีพร้อมส่งลิงก์เข้า Telegram ทันที จากนั้นกดปุ่ม <strong>⬆️ เปิดหน้า Web OTA (.bin Update)</strong> เพื่ออัปโหลดไฟล์เฟิร์มแวร์ได้เลย
     </div>
 
     <div class="stats">
@@ -289,8 +307,8 @@
         <div class="stat-val" id="statTotal">-</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">อัปเดตล่าสุด (&lt; 25 นาที)</div>
-        <div class="stat-val" style="color: var(--green);" id="statActive">-</div>
+        <div class="stat-label">คิวจอง OTA รอบถัดไป</div>
+        <div class="stat-val" style="color: #f2cc60;" id="statQueued">-</div>
       </div>
       <div class="stat-box">
         <div class="stat-label">เซ็นเซอร์ SPS30</div>
@@ -306,6 +324,7 @@
       <input type="text" id="searchInput" placeholder="🔍 ค้นหาสถานที่ติดตั้ง, IP, Device ID หรือ Wi-Fi SSID..." oninput="renderDevices()" />
       <select id="sensorFilter" onchange="renderDevices()">
         <option value="ALL">เซ็นเซอร์ทั้งหมด</option>
+        <option value="HOLD">เฉพาะที่จองคิว OTA</option>
         <option value="SPS30">เฉพาะ SPS30</option>
         <option value="PMS5003">เฉพาะ PMS5003</option>
       </select>
@@ -314,28 +333,84 @@
     <div id="deviceContainer" class="grid"></div>
   </div>
 
-  <div id="toast">คัดลอกเรียบร้อย!</div>
+  <div id="toast">เรียบร้อย!</div>
 
   <script>
     // ====== CONFIG ======
-    const SPREADSHEET_ID = "1A5Kg4-xpOfUCxw4o4QCZrPv3hrkYLCIlMKe64aplP7E";
-    const SHEET_NAME     = "ชีต1";
+    const SPREADSHEET_ID  = "1A5Kg4-xpOfUCxw4o4QCZrPv3hrkYLCIlMKe64aplP7E";
+    const SHEET_NAME      = "ชีต1";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxC_4fEzfrlQp62CdxcDXePIFwRnvXaW9HmrR4WFDCf_Zsk-eV5KFgMPsl-jJ92C33zQ/exec";
 
     let allDevices = [];
 
-    function showToast(msg) {
+    function showToast(msg, isError) {
       const el = document.getElementById("toast");
       el.innerText = msg;
+      el.style.background = isError ? "#da3633" : "#238636";
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2200);
+      setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     function copyText(text, label) {
       navigator.clipboard.writeText(text).then(() => {
-        showToast("คัดลอก " + label + " แล้ว: " + text);
+        showToast("คัดลอก " + label + " แล้ว: " + text, false);
       }).catch(() => {
         prompt("คัดลอกข้อความด้านล่าง:", text);
       });
+    }
+
+    function isHoldFlag(val) {
+      const s = String(val || "").trim().toUpperCase();
+      return ["HOLD", "OTA", "TRUE", "1", "YES"].includes(s);
+    }
+
+    function toggleOtaQueue(deviceId, holdState, btnEl) {
+      if (!deviceId) {
+        showToast("ไม่พบรหัส Device ID ของบอร์ดนี้", true);
+        return;
+      }
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerText = "⏳ กำลังบันทึกคิว...";
+      }
+
+      const cbName = "otaSetCb_" + Date.now();
+      const script = document.createElement("script");
+
+      window[cbName] = function (res) {
+        delete window[cbName];
+        script.remove();
+        if (res && res.ok) {
+          showToast(
+            holdState
+              ? "📌 จองคิว OTA รอบถัดไปให้ " + deviceId + " แล้ว!"
+              : "❌ ยกเลิกคิวจอง OTA ของ " + deviceId + " แล้ว",
+            false
+          );
+          loadSheetData();
+        } else {
+          showToast("ตั้งค่าคิวไม่สำเร็จ: " + (res && res.error ? res.error : "Unknown error"), true);
+          if (btnEl) btnEl.disabled = false;
+        }
+      };
+
+      script.onerror = function () {
+        delete window[cbName];
+        script.remove();
+        showToast("เชื่อมต่อ Google Apps Script ไม่สำเร็จ", true);
+        if (btnEl) btnEl.disabled = false;
+      };
+
+      script.src =
+        APPS_SCRIPT_URL +
+        "?action=setota&deviceId=" +
+        encodeURIComponent(deviceId) +
+        "&hold=" +
+        (holdState ? "1" : "0") +
+        "&callback=" +
+        cbName;
+
+      document.body.appendChild(script);
     }
 
     function parseGvizDate(cell) {
@@ -422,6 +497,7 @@
         const sensor = c[4] && c[4].v ? String(c[4].v).trim() : "-";
         const ssid = c[5] && c[5].v ? String(c[5].v).trim() : "-";
         const rssi = c[6] && c[6].v !== null && c[6].v !== undefined ? Number(c[6].v) : null;
+        const otaQueue = c[7] && c[7].v ? String(c[7].v).trim() : "";
 
         if (!ip && !deviceId) return;
 
@@ -433,11 +509,11 @@
           ip,
           sensor,
           ssid,
-          rssi
+          rssi,
+          otaHold: isHoldFlag(otaQueue)
         });
       });
 
-      // เรียงตามเวลาอัปเดตล่าสุดขึ้นก่อน
       parsed.sort((a, b) => {
         const ta = a.dateObj ? a.dateObj.getTime() : 0;
         const tb = b.dateObj ? b.dateObj.getTime() : 0;
@@ -454,19 +530,18 @@
     };
 
     function updateStats() {
-      let activeCount = 0;
+      let queuedCount = 0;
       let spsCount = 0;
       let pmsCount = 0;
 
       allDevices.forEach((d) => {
-        const age = formatTimeAgo(d.dateObj);
-        if (age.mins <= 25) activeCount++;
+        if (d.otaHold) queuedCount++;
         if (d.sensor.toUpperCase().includes("SPS30")) spsCount++;
         if (d.sensor.toUpperCase().includes("PMS5003")) pmsCount++;
       });
 
       document.getElementById("statTotal").innerText = allDevices.length;
-      document.getElementById("statActive").innerText = activeCount;
+      document.getElementById("statQueued").innerText = queuedCount;
       document.getElementById("statSps").innerText = spsCount;
       document.getElementById("statPms").innerText = pmsCount;
     }
@@ -477,7 +552,8 @@
       const container = document.getElementById("deviceContainer");
 
       const filtered = allDevices.filter((d) => {
-        if (sensorFilter !== "ALL" && !d.sensor.toUpperCase().includes(sensorFilter)) {
+        if (sensorFilter === "HOLD" && !d.otaHold) return false;
+        if (sensorFilter !== "ALL" && sensorFilter !== "HOLD" && !d.sensor.toUpperCase().includes(sensorFilter)) {
           return false;
         }
         if (!q) return true;
@@ -511,18 +587,30 @@
           }
 
           const cleanIp = escapeHtml(d.ip);
+          const cleanDevId = escapeHtml(d.deviceId);
           const baseUrl = "http://" + cleanIp;
           const otaUrl = baseUrl + "/update";
           const rssiDisplay = d.rssi !== null && !isNaN(d.rssi) ? d.rssi + " dBm" : "-";
 
+          const holdBadge = d.otaHold
+            ? `<span class="badge badge-hold">📌 จองคิว OTA รอบถัดไป</span>`
+            : "";
+
+          const queueButton = d.otaHold
+            ? `<button class="btn btn-cancel-hold span-2" onclick="toggleOtaQueue('${cleanDevId}', false, this)">❌ ยกเลิกคิวจอง OTA</button>`
+            : `<button class="btn btn-hold span-2" onclick="toggleOtaQueue('${cleanDevId}', true, this)">📌 จองคิวค้างตื่นรอ OTA (5 นาที)</button>`;
+
           return `
-            <div class="device-card">
+            <div class="device-card ${d.otaHold ? "is-queued" : ""}">
               <div class="card-top">
                 <div>
                   <h2 class="loc-title">📍 ${escapeHtml(d.location)}</h2>
-                  <div class="dev-id">MAC: ${escapeHtml(d.deviceId || "-")}</div>
+                  <div class="dev-id">MAC: ${cleanDevId || "-"}</div>
                 </div>
-                <span class="badge ${badgeClass}">${badgeText}</span>
+                <div class="badge-col">
+                  <span class="badge ${badgeClass}">${badgeText}</span>
+                  ${holdBadge}
+                </div>
               </div>
 
               <div class="ip-row">
@@ -546,8 +634,9 @@
               </div>
 
               <div class="card-actions">
-                <a class="btn btn-ota" href="${otaUrl}" target="_blank" rel="noopener">⬆️ เปิดหน้า Web OTA (.bin Update)</a>
-                <a class="btn btn-primary" href="${baseUrl}/" target="_blank" rel="noopener">🖥️ เปิด Dashboard</a>
+                ${queueButton}
+                <a class="btn btn-ota span-2" href="${otaUrl}" target="_blank" rel="noopener">⬆️ เปิดหน้า Web OTA (.bin Update)</a>
+                <a class="btn btn-primary" href="${baseUrl}/" target="_blank" rel="noopener">🖥️ Dashboard</a>
                 <button class="btn btn-ghost" onclick="copyText('${otaUrl}', 'ลิงก์ OTA')">🔗 Copy ลิงก์ OTA</button>
               </div>
             </div>
