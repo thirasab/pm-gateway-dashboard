@@ -1,500 +1,374 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PM Gateway - ศูนย์รวมจุดติดตั้ง & OTA</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PM Sensor Gateway — IP &amp; OTA Directory</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #0b1120;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --green: #22c55e;
-      --yellow: #eab308;
-      --orange: #f97316;
-      --red: #ef4444;
-      --blue: #3b82f6;
-      --purple: #8b5cf6;
-      --teal: #14b8a6;
+      --bg: #121417;
+      --panel: #1b1f24;
+      --card: #22272e;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+      --ota: #8957e5;
+      --ota-hover: #a371f7;
+      --green: #3fb950;
+      --yellow: #d29922;
+      --red: #f85149;
+      --cyan: #39c5cf;
     }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
+      padding: 16px;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 16px;
+      font-size: 14px;
     }
-    .container { max-width: 1240px; margin: 0 auto; }
 
-    /* Header */
-    .header {
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
       margin-bottom: 16px;
     }
-    .header h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 8px; }
-    .header-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
-    button {
-      border: none;
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 9px 14px;
+      padding: 12px 14px;
+    }
+
+    .stat-label { color: var(--muted); font-size: 12px; }
+    .stat-val { font-size: 22px; font-weight: 700; margin-top: 4px; color: #fff; }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      background: var(--panel);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    input[type="text"], select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 6px;
       font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.15s, transform 0.1s;
+      outline: none;
+    }
+
+    input[type="text"] { flex: 1 1 240px; }
+    input[type="text"]:focus, select:focus { border-color: var(--accent); }
+
+    button, .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-    }
-    button:hover:not(:disabled) { opacity: 0.9; }
-    button:active:not(:disabled) { transform: scale(0.98); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--blue); color: #fff; }
-    .btn-secondary { background: #334155; color: #f8fafc; }
-
-    /* Settings Drawer */
-    .settings-box {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--blue);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .settings-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
-      align-items: end;
-    }
-    @media (max-width: 768px) {
-      .settings-row { grid-template-columns: 1fr; }
-    }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-    input[type="text"] {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
+      border: none;
+      border-radius: 6px;
+      padding: 9px 13px;
       font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.15s ease;
+      white-space: nowrap;
     }
 
-    /* Warning Banner */
-    .warn-banner {
-      display: none;
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 12px;
-      margin-bottom: 16px;
-      line-height: 1.5;
-    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.1); }
 
-    /* Summary Cards */
-    .summary {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    @media (max-width: 768px) {
-      .summary { grid-template-columns: repeat(2, 1fr); }
-    }
-    .stat-card {
-      background: var(--surface);
+    .btn-ota { background: var(--ota); color: #fff; }
+    .btn-ota:hover { background: var(--ota-hover); }
+
+    .btn-ghost {
+      background: var(--card);
+      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
     }
-    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .stat-val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .btn-ghost:hover { border-color: var(--muted); }
 
-    /* Toolbar */
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .search-wrap { flex: 1 1 260px; max-width: 380px; }
-    .controls-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-    .pill {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-    }
-    .pill.active { background: var(--blue); color: #fff; border-color: var(--blue); }
-
-    /* Notice Banner */
-    .notice {
-      background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      color: #bfdbfe;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 12px;
-      margin-bottom: 16px;
-      line-height: 1.5;
-    }
-
-    /* Device Grid */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
       gap: 14px;
     }
-    .card {
-      background: var(--surface);
+
+    .device-card {
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 10px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       gap: 12px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
     }
-    .card.offline { border-color: rgba(239, 68, 68, 0.45); opacity: 0.93; }
-    .card.ota-armed { border-color: var(--yellow); box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.35); }
+
+    .device-card:hover { border-color: #484f58; }
 
     .card-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
     }
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 20px;
-    }
-    .st-online { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
-    .st-offline { background: rgba(239, 68, 68, 0.15); color: #f87171; }
-    .st-ota { background: rgba(234, 179, 8, 0.2); color: #facc15; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 
-    .sensor-badge {
+    .loc-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin: 0;
+    }
+
+    .dev-id {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
       font-size: 11px;
       font-weight: 700;
       padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(20, 184, 166, 0.15);
-      color: #5eead4;
-      border: 1px solid rgba(20, 184, 166, 0.3);
+      border-radius: 999px;
+      border: 1px solid transparent;
     }
 
-    .loc-title { font-size: 17px; font-weight: 700; color: #fff; margin: 4px 0 2px 0; }
-    .dev-id { font-size: 11px; color: var(--muted); font-family: monospace; }
+    .badge-fresh { background: rgba(63, 185, 80, 0.15); color: var(--green); border-color: rgba(63, 185, 80, 0.4); }
+    .badge-sleep { background: rgba(47, 129, 247, 0.15); color: #79c0ff; border-color: rgba(47, 129, 247, 0.4); }
+    .badge-stale { background: rgba(248, 81, 73, 0.15); color: var(--red); border-color: rgba(248, 81, 73, 0.4); }
 
-    .pm-box {
-      background: var(--surface-2);
+    .ip-row {
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .pm-main-row {
+      border-radius: 7px;
+      padding: 9px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-    .pm-val { font-size: 26px; font-weight: 800; }
-    .pm-unit { font-size: 12px; color: var(--muted); margin-left: 4px; }
-    .pm-level { font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px; }
-    .pm-sub-row {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid #1e293b;
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: #cbd5e1;
-      font-family: monospace;
-    }
-
-    .meta-table { width: 100%; font-size: 12px; border-collapse: collapse; }
-    .meta-table td { padding: 4px 0; color: var(--muted); }
-    .meta-table td:last-child { text-align: right; color: var(--text); font-family: monospace; }
-
-    .copy-btn {
-      background: #334155;
-      color: #e2e8f0;
-      padding: 2px 7px;
-      font-size: 11px;
-      border-radius: 5px;
-      margin-left: 6px;
-    }
-
-    .card-actions-wrap {
-      display: flex;
-      flex-direction: column;
       gap: 8px;
-      margin-top: 2px;
     }
-    .btn-hold-on {
-      width: 100%;
-      background: rgba(234, 179, 8, 0.16);
-      color: #facc15;
-      border: 1px solid rgba(234, 179, 8, 0.45);
-      padding: 9px 12px;
-    }
-    .btn-hold-off {
-      width: 100%;
-      background: #dc2626;
+
+    .ip-text {
+      font-family: monospace;
+      font-size: 16px;
+      font-weight: 700;
       color: #fff;
-      padding: 9px 12px;
     }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 12px;
+      background: var(--card);
+      padding: 10px;
+      border-radius: 7px;
+    }
+
+    .meta-item span { display: block; color: var(--muted); font-size: 11px; }
+    .meta-item strong { color: var(--text); font-weight: 600; }
+
     .card-actions {
       display: grid;
-      grid-template-columns: 1.2fr 1fr auto;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
+      margin-top: auto;
     }
-    .card-actions a, .tbl-link {
-      text-decoration: none;
-      text-align: center;
-      padding: 9px 10px;
+
+    .card-actions .btn-ota { grid-column: span 2; padding: 10px; font-size: 14px; }
+
+    .notice {
+      background: rgba(210, 153, 34, 0.12);
+      border: 1px solid rgba(210, 153, 34, 0.4);
+      color: #e3b341;
+      padding: 10px 14px;
       border-radius: 8px;
       font-size: 12px;
-      font-weight: 700;
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      gap: 5px;
+      margin-bottom: 16px;
+      line-height: 1.5;
     }
-    .link-ota { background: var(--purple); color: #fff; }
-    .link-web { background: #334155; color: #f8fafc; }
-    .link-sheet { background: #1e3a2f; color: #4ade80; border: 1px solid #166534; padding: 9px 12px; }
-    .link-disabled { background: #1e293b; color: #64748b; border: 1px solid #334155; pointer-events: none; }
-    .card-actions a:hover:not(.link-disabled), .tbl-link:hover:not(.link-disabled) { opacity: 0.9; }
-
-    /* Table View */
-    .table-wrap {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow-x: auto;
-    }
-    .dev-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    .dev-table th, .dev-table td {
-      padding: 11px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      white-space: nowrap;
-    }
-    .dev-table th {
-      background: var(--surface-2);
-      color: var(--muted);
-      font-size: 12px;
-    }
-    .tbl-actions {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-    .tbl-link { padding: 6px 10px; font-size: 11px; }
 
     .empty-state {
-      grid-column: 1 / -1;
       text-align: center;
       padding: 40px 20px;
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
       color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
     }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #238636;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+    }
+    #toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
+    <header>
       <div>
-        <h1>🏭 PM Gateway Central Monitor</h1>
-        <div class="header-sub" id="lastSyncText">กำลังดึงข้อมูลจากชีต OTA_PM10...</div>
+        <h1>📡 PM Sensor Gateway — IP &amp; OTA Center</h1>
+        <div class="subtitle" id="syncStatus">กำลังโหลดข้อมูลจาก Google Sheet...</div>
       </div>
       <div class="header-actions">
-        <button class="btn-primary" onclick="loadDevices()">🔄 รีเฟรช (<span id="countdown">30</span>s)</button>
-        <button class="btn-secondary" onclick="toggleSettings()">⚙️ ตั้งค่า Web App URL</button>
+        <a class="btn btn-ghost" href="https://docs.google.com/spreadsheets/d/1A5Kg4-xpOfUCxw4o4QCZrPv3hrkYLCIlMKe64aplP7E/edit" target="_blank" rel="noopener">📊 เปิด Google Sheet</a>
+        <button class="btn btn-primary" onclick="loadSheetData()">🔄 รีเฟรช</button>
       </div>
-    </div>
-
-    <div class="settings-box" id="settingsBox">
-      <div class="settings-row">
-        <div>
-          <label for="apiUrlInput">Google Apps Script Web App URL (ตัวที่ผูกกับไฟล์ OTA_PM10)</label>
-          <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
-        </div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn-primary" onclick="saveSettings()">💾 บันทึก & โหลดข้อมูล</button>
-          <button class="btn-secondary" onclick="resetSettings()">ค่าเริ่มต้น</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="warn-banner" id="warnBanner"></div>
-
-    <div class="summary">
-      <div class="stat-card">
-        <div class="stat-label">จุดติดตั้งทั้งหมด (OTA_PM10)</div>
-        <div class="stat-val" id="statTotal">-</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">ออนไลน์ (ส่งไม่เกิน 20 นาที)</div>
-        <div class="stat-val" style="color:var(--green);" id="statOnline">-</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">ออฟไลน์ / หลับเกินกำหนด</div>
-        <div class="stat-val" style="color:var(--red);" id="statOffline">-</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">PM2.5 สูงสุดในระบบ</div>
-        <div class="stat-val" style="color:var(--yellow);" id="statMaxPm">-</div>
-      </div>
-    </div>
+    </header>
 
     <div class="notice">
-      💡 <b>การอัปเดต OTA:</b> กดปุ่ม <b>🚀 กด OTA</b> เพื่อเปิดหน้า <code>http://&lt;IP&gt;/update</code> ของบอร์ดตัวนั้นได้ทันที (ต้องต่อ Wi-Fi วงเดียวกับบอร์ด) หากบอร์ดกำลังหลับอยู่ ให้กดปุ่ม <b>⏳ สั่งค้างรอ OTA (รอบตื่นถัดไป)</b> บอร์ดจะค้างหน้าเว็บไว้ 3 นาทีเมื่อตื่นรอบถัดไป
+      💡 <strong>คำแนะนำก่อนกดอัปเดต OTA:</strong> บอร์ด ESP32 จะเข้าโหมดหลับ (Sleep) ทุก 15 นาทีเพื่อประหยัดพลังงาน — หากคลิกลิงก์ OTA แล้วหน้าเว็บยังไม่ตอบสนอง ให้รอจังหวะบอร์ดตื่น หรือกดปุ่ม <strong>⚡ Read Now</strong> / <strong>⏳ Pause OTA</strong> บนหน้า Dashboard ของบอร์ดเพื่อล็อกให้บอร์ดตื่นค้างไว้ 3 นาทีก่อนอัปโหลดไฟล์ <code>.bin</code>
+    </div>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-label">จำนวนบอร์ดทั้งหมด</div>
+        <div class="stat-val" id="statTotal">-</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">อัปเดตล่าสุด (&lt; 25 นาที)</div>
+        <div class="stat-val" style="color: var(--green);" id="statActive">-</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">เซ็นเซอร์ SPS30</div>
+        <div class="stat-val" style="color: var(--cyan);" id="statSps">-</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">เซ็นเซอร์ PMS5003</div>
+        <div class="stat-val" style="color: #d2a8ff;" id="statPms">-</div>
+      </div>
     </div>
 
     <div class="toolbar">
-      <div class="search-wrap">
-        <input type="text" id="searchInput" placeholder="🔍 ค้นหาชื่อจุดติดตั้ง, IP, Wi-Fi หรือ MAC..." oninput="renderDevices()">
-      </div>
-      <div class="controls-right">
-        <div class="filter-pills">
-          <button class="pill active" data-filter="all" onclick="setFilter('all', this)">ทั้งหมด</button>
-          <button class="pill" data-filter="online" onclick="setFilter('online', this)">🟢 ออนไลน์</button>
-          <button class="pill" data-filter="offline" onclick="setFilter('offline', this)">🔴 ออฟไลน์</button>
-          <button class="pill" data-filter="ota" onclick="setFilter('ota', this)">🟡 รอ OTA</button>
-        </div>
-        <div class="filter-pills">
-          <button class="pill active" id="viewCardBtn" onclick="setViewMode('card')">🗂️ การ์ด</button>
-          <button class="pill" id="viewTableBtn" onclick="setViewMode('table')">📋 ตาราง</button>
-        </div>
-      </div>
+      <input type="text" id="searchInput" placeholder="🔍 ค้นหาสถานที่ติดตั้ง, IP, Device ID หรือ Wi-Fi SSID..." oninput="renderDevices()" />
+      <select id="sensorFilter" onchange="renderDevices()">
+        <option value="ALL">เซ็นเซอร์ทั้งหมด</option>
+        <option value="SPS30">เฉพาะ SPS30</option>
+        <option value="PMS5003">เฉพาะ PMS5003</option>
+      </select>
     </div>
 
-    <div class="grid" id="deviceGrid">
-      <div class="empty-state">⏳ กำลังโหลดรายการจุดติดตั้ง...</div>
-    </div>
-
-    <div class="table-wrap" id="deviceTableWrap">
-      <table class="dev-table">
-        <thead>
-          <tr>
-            <th>สถานะ</th>
-            <th>จุดติดตั้ง</th>
-            <th>เซ็นเซอร์</th>
-            <th>PM1.0 / PM2.5 / PM10</th>
-            <th>IP Address</th>
-            <th>Wi-Fi / RSSI</th>
-            <th>อัปเดตล่าสุด</th>
-            <th>จัดการ & OTA</th>
-          </tr>
-        </thead>
-        <tbody id="deviceTableBody"></tbody>
-      </table>
-    </div>
+    <div id="deviceContainer" class="grid"></div>
   </div>
 
+  <div id="toast">คัดลอกเรียบร้อย!</div>
+
   <script>
-    const DEFAULT_SCRIPT_URL = " https://script.google.com/macros/s/AKfycbxl_RMGV58Cv2I-kud4DvOSR09Rxw7qC10vI7wEUm5oQYCyHF003OQw6pyzlonHfsJM/exec";
-    const ONLINE_THRESHOLD_MIN = 20;
+    // ====== CONFIG ======
+    const SPREADSHEET_ID = "1A5Kg4-xpOfUCxw4o4QCZrPv3hrkYLCIlMKe64aplP7E";
+    const SHEET_NAME     = "ชีต1";
 
     let allDevices = [];
-    let currentFilter = "all";
-    let viewMode = "card";
-    let timerSec = 30;
-    let isBusyUpdating = false;
 
-    // รองรับการส่ง ?api=https://script.google.com/.../exec มาทาง URL
-    (function initUrlParam() {
-      const params = new URLSearchParams(window.location.search);
-      const apiParam = params.get("api");
-      if (apiParam && apiParam.startsWith("https://script.google.com/")) {
-        localStorage.setItem("pm_gas_url", apiParam.trim());
-      }
-    })();
-
-    function getScriptUrl() {
-      return localStorage.getItem("pm_gas_url") || DEFAULT_SCRIPT_URL;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.innerText = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
     }
 
-    function toggleSettings() {
-      const box = document.getElementById("settingsBox");
-      const isShow = box.style.display === "block";
-      if (!isShow) {
-        document.getElementById("apiUrlInput").value = getScriptUrl();
-      }
-      box.style.display = isShow ? "none" : "block";
-    }
-
-    function saveSettings() {
-      const url = document.getElementById("apiUrlInput").value.trim();
-      if (url) localStorage.setItem("pm_gas_url", url);
-      document.getElementById("settingsBox").style.display = "none";
-      loadDevices();
-    }
-
-    function resetSettings() {
-      localStorage.removeItem("pm_gas_url");
-      document.getElementById("apiUrlInput").value = DEFAULT_SCRIPT_URL;
-      loadDevices();
-    }
-
-    function setFilter(mode, btn) {
-      currentFilter = mode;
-      document.querySelectorAll(".toolbar .filter-pills:first-child .pill").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      renderDevices();
-    }
-
-    function setViewMode(mode) {
-      viewMode = mode;
-      document.getElementById("viewCardBtn").classList.toggle("active", mode === "card");
-      document.getElementById("viewTableBtn").classList.toggle("active", mode === "table");
-      document.getElementById("deviceGrid").style.display = (mode === "card") ? "grid" : "none";
-      document.getElementById("deviceTableWrap").style.display = (mode === "table") ? "block" : "none";
-      renderDevices();
-    }
-
-    function copyIp(ip, btn) {
-      if (!ip || ip === "-") return;
-      navigator.clipboard.writeText(ip).then(() => {
-        const old = btn.innerText;
-        btn.innerText = "✓";
-        setTimeout(() => { btn.innerText = old; }, 1200);
+    function copyText(text, label) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("คัดลอก " + label + " แล้ว: " + text);
+      }).catch(() => {
+        prompt("คัดลอกข้อความด้านล่าง:", text);
       });
+    }
+
+    function parseGvizDate(cell) {
+      if (!cell) return null;
+      if (typeof cell.v === "string" && cell.v.startsWith("Date(")) {
+        const nums = cell.v.slice(5, -1).split(",").map(Number);
+        if (nums.length >= 3) {
+          return new Date(
+            nums[0],
+            nums[1] || 0,
+            nums[2] || 1,
+            nums[3] || 0,
+            nums[4] || 0,
+            nums[5] || 0
+          );
+        }
+      }
+      const raw = cell.f || cell.v;
+      if (!raw) return null;
+      const d = new Date(raw);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function formatTimeAgo(dateObj) {
+      if (!dateObj) return { text: "ไม่ทราบเวลา", mins: 99999 };
+      const diffSec = Math.max(0, Math.floor((Date.now() - dateObj.getTime()) / 1000));
+      const mins = Math.floor(diffSec / 60);
+      if (diffSec < 60) return { text: diffSec + " วินาทีที่แล้ว", mins: 0 };
+      if (mins < 60) return { text: mins + " นาทีที่แล้ว", mins };
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return { text: hrs + " ชม. " + (mins % 60) + " นาทีที่แล้ว", mins };
+      const days = Math.floor(hrs / 24);
+      return { text: days + " วันที่แล้ว", mins };
     }
 
     function escapeHtml(str) {
@@ -502,309 +376,190 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/"/g, "&quot;");
     }
 
-    function fmtNum(val) {
-      const n = parseFloat(val);
-      return Number.isFinite(n) ? n.toFixed(2) : "-";
+    function loadSheetData() {
+      document.getElementById("syncStatus").innerText = "⏳ กำลังอัปเดตข้อมูลล่าสุดจาก Google Sheet...";
+
+      const oldScript = document.getElementById("gvizScript");
+      if (oldScript) oldScript.remove();
+
+      const script = document.createElement("script");
+      script.id = "gvizScript";
+      script.src =
+        "https://docs.google.com/spreadsheets/d/" +
+        SPREADSHEET_ID +
+        "/gviz/tq?tqx=responseHandler:handleSheetResponse&sheet=" +
+        encodeURIComponent(SHEET_NAME) +
+        "&_=" +
+        Date.now();
+
+      script.onerror = function () {
+        document.getElementById("syncStatus").innerText =
+          "❌ โหลดข้อมูลไม่สำเร็จ (ตรวจสอบการแชร์ Google Sheet แบบ Anyone with the link)";
+      };
+
+      document.body.appendChild(script);
     }
 
-    function getPmStyle(val) {
-      const n = parseFloat(val);
-      if (!Number.isFinite(n)) return { color: "#94a3b8", bg: "rgba(148,163,184,0.15)", label: "ไม่มีข้อมูล" };
-      if (n <= 25) return { color: "#4ade80", bg: "rgba(34,197,94,0.15)", label: "ดีมาก" };
-      if (n <= 50) return { color: "#facc15", bg: "rgba(234,179,8,0.15)", label: "ปานกลาง" };
-      if (n <= 100) return { color: "#fb923c", bg: "rgba(249,115,22,0.15)", label: "เริ่มมีผล" };
-      return { color: "#f87171", bg: "rgba(239,68,68,0.18)", label: "เกินมาตรฐาน" };
-    }
-
-    function formatTimeAgo(isoStr) {
-      if (!isoStr) return { text: "-", diffMin: 99999, fullTime: "-" };
-      const d = new Date(isoStr);
-      if (isNaN(d.getTime())) return { text: "-", diffMin: 99999, fullTime: "-" };
-
-      const diffSec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
-      const diffMin = diffSec / 60;
-
-      let ago = "";
-      if (diffSec < 60) ago = diffSec + " วิ. ที่แล้ว";
-      else if (diffMin < 60) ago = Math.floor(diffMin) + " นาทีที่แล้ว";
-      else if (diffMin < 1440) ago = Math.floor(diffMin / 60) + " ชม. " + Math.floor(diffMin % 60) + " น. ที่แล้ว";
-      else ago = Math.floor(diffMin / 1440) + " วันที่แล้ว";
-
-      const fullTime = d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) +
-                       " (" + d.toLocaleDateString("th-TH", { day: "2-digit", month: "short" }) + ")";
-      return { text: ago, diffMin, fullTime };
-    }
-
-    function toggleOtaHold(deviceId, targetHold, btnEl) {
-      if (isBusyUpdating) return;
-      const dev = allDevices.find(d => d.deviceId === deviceId);
-      if (!dev) return;
-
-      isBusyUpdating = true;
-      timerSec = 30;
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.innerText = "⏳ กำลังส่ง...";
+    window.handleSheetResponse = function (resp) {
+      if (!resp || resp.status !== "ok" || !resp.table) {
+        document.getElementById("syncStatus").innerText = "❌ ไม่สามารถอ่านโครงสร้างข้อมูลจากชีตได้";
+        return;
       }
 
-      const baseUrl = getScriptUrl();
-      const url = baseUrl + (baseUrl.includes("?") ? "&" : "?") +
-                  "action=setOta" +
-                  "&deviceId=" + encodeURIComponent(deviceId) +
-                  "&hold=" + (targetHold ? "true" : "false") +
-                  "&_t=" + Date.now();
+      const rows = resp.table.rows || [];
+      const parsed = [];
 
-      fetch(url)
-        .then(r => {
-          if (!r.ok) throw new Error("HTTP " + r.status);
-          return r.json();
-        })
-        .then(res => {
-          if (!res.ok) throw new Error(res.error || "อัปเดตไม่สำเร็จ");
-          dev.otaHold = Boolean(res.otaHold);
-          renderDevices();
-        })
-        .catch(err => {
-          alert("❌ สั่งงานไม่สำเร็จ: " + err.message);
-          renderDevices();
-        })
-        .finally(() => {
-          isBusyUpdating = false;
+      rows.forEach((r) => {
+        const c = r.c || [];
+        const dateObj = parseGvizDate(c[0]);
+        const lastUpdateText = c[0] ? (c[0].f || String(c[0].v || "-")) : "-";
+        const deviceId = c[1] && c[1].v ? String(c[1].v).trim() : "";
+        const location = c[2] && c[2].v ? String(c[2].v).trim() : "ไม่ระบุสถานที่";
+        const ip = c[3] && c[3].v ? String(c[3].v).trim() : "";
+        const sensor = c[4] && c[4].v ? String(c[4].v).trim() : "-";
+        const ssid = c[5] && c[5].v ? String(c[5].v).trim() : "-";
+        const rssi = c[6] && c[6].v !== null && c[6].v !== undefined ? Number(c[6].v) : null;
+
+        if (!ip && !deviceId) return;
+
+        parsed.push({
+          dateObj,
+          lastUpdateText,
+          deviceId,
+          location,
+          ip,
+          sensor,
+          ssid,
+          rssi
         });
-    }
+      });
 
-    function loadDevices() {
-      if (isBusyUpdating) return;
-      timerSec = 30;
+      // เรียงตามเวลาอัปเดตล่าสุดขึ้นก่อน
+      parsed.sort((a, b) => {
+        const ta = a.dateObj ? a.dateObj.getTime() : 0;
+        const tb = b.dateObj ? b.dateObj.getTime() : 0;
+        return tb - ta;
+      });
 
-      const baseUrl = getScriptUrl();
-      const url = baseUrl + (baseUrl.includes("?") ? "&" : "?") + "_t=" + Date.now();
+      allDevices = parsed;
+      updateStats();
+      renderDevices();
 
-      fetch(url)
-        .then(r => {
-          if (!r.ok) throw new Error("HTTP " + r.status);
-          return r.json();
-        })
-        .then(data => {
-          if (!data.ok) throw new Error(data.error || "API Error");
-          allDevices = Array.isArray(data.devices) ? data.devices : [];
+      const nowStr = new Date().toLocaleTimeString("th-TH");
+      document.getElementById("syncStatus").innerText =
+        "✅ ซิงค์ข้อมูลล่าสุดเมื่อ " + nowStr + " (รีเฟรชอัตโนมัติทุก 30 วินาที)";
+    };
 
-          document.getElementById("warnBanner").style.display = "none";
-          const nowStr = new Date().toLocaleTimeString("th-TH");
-          document.getElementById("lastSyncText").innerText =
-            "อัปเดตล่าสุด: " + nowStr + " | ดึงข้อมูลจากชีต OTA_PM10 (" + allDevices.length + " จุดติดตั้ง)";
+    function updateStats() {
+      let activeCount = 0;
+      let spsCount = 0;
+      let pmsCount = 0;
 
-          updateSummary();
-          renderDevices();
-        })
-        .catch(err => {
-          const warnEl = document.getElementById("warnBanner");
-          warnEl.style.display = "block";
-          warnEl.innerHTML = "❌ เชื่อมต่อ Google Apps Script ไม่สำเร็จ (" + escapeHtml(err.message) + ") — ตรวจสอบว่าตั้งค่า <b>Who has access = Anyone</b> และใส่ Web App URL ถูกต้อง";
-          document.getElementById("lastSyncText").innerText = "❌ เชื่อมต่อล้มเหลว";
-          document.getElementById("deviceGrid").innerHTML =
-            `<div class="empty-state">ไม่สามารถดึงข้อมูลจาก Google Sheet ได้ กรุณาตรวจสอบ Web App URL ในปุ่ม <b>⚙️ ตั้งค่า Web App URL</b></div>`;
-        });
-    }
-
-    function updateSummary() {
-      let online = 0;
-      let offline = 0;
-      let maxPm = -1;
-
-      allDevices.forEach(dev => {
-        const t = formatTimeAgo(dev.lastUpdate);
-        if (t.diffMin <= ONLINE_THRESHOLD_MIN) online++;
-        else offline++;
-
-        const pm = parseFloat(dev.lastPM25);
-        if (Number.isFinite(pm) && pm > maxPm) maxPm = pm;
+      allDevices.forEach((d) => {
+        const age = formatTimeAgo(d.dateObj);
+        if (age.mins <= 25) activeCount++;
+        if (d.sensor.toUpperCase().includes("SPS30")) spsCount++;
+        if (d.sensor.toUpperCase().includes("PMS5003")) pmsCount++;
       });
 
       document.getElementById("statTotal").innerText = allDevices.length;
-      document.getElementById("statOnline").innerText = online;
-      document.getElementById("statOffline").innerText = offline;
-      document.getElementById("statMaxPm").innerText = maxPm >= 0 ? (maxPm.toFixed(1) + " µg/m³") : "-";
-    }
-
-    function getFilteredDevices() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      return allDevices.filter(dev => {
-        const t = formatTimeAgo(dev.lastUpdate);
-        const isOnline = t.diffMin <= ONLINE_THRESHOLD_MIN;
-
-        if (currentFilter === "online" && !isOnline) return false;
-        if (currentFilter === "offline" && isOnline) return false;
-        if (currentFilter === "ota" && !dev.otaHold) return false;
-
-        if (q) {
-          const hay = [dev.location, dev.deviceId, dev.ip, dev.ssid, dev.sensor].join(" ").toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
+      document.getElementById("statActive").innerText = activeCount;
+      document.getElementById("statSps").innerText = spsCount;
+      document.getElementById("statPms").innerText = pmsCount;
     }
 
     function renderDevices() {
-      const filtered = getFilteredDevices();
-      renderCards(filtered);
-      renderTable(filtered);
-    }
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sensorFilter = document.getElementById("sensorFilter").value;
+      const container = document.getElementById("deviceContainer");
 
-    function renderCards(filtered) {
-      const grid = document.getElementById("deviceGrid");
+      const filtered = allDevices.filter((d) => {
+        if (sensorFilter !== "ALL" && !d.sensor.toUpperCase().includes(sensorFilter)) {
+          return false;
+        }
+        if (!q) return true;
+        return (
+          d.location.toLowerCase().includes(q) ||
+          d.ip.toLowerCase().includes(q) ||
+          d.deviceId.toLowerCase().includes(q) ||
+          d.ssid.toLowerCase().includes(q) ||
+          d.sensor.toLowerCase().includes(q)
+        );
+      });
+
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">ไม่พบข้อมูลจุดติดตั้งที่บันทึกไว้ในชีต OTA_PM10</div>`;
+        container.className = "";
+        container.innerHTML = `<div class="empty-state">ไม่พบข้อมูลบอร์ดที่ตรงกับเงื่อนไขการค้นหา</div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(dev => {
-        const t = formatTimeAgo(dev.lastUpdate);
-        const isOnline = t.diffMin <= ONLINE_THRESHOLD_MIN;
-        const pm1Text  = fmtNum(dev.lastPM1);
-        const pm25Num  = parseFloat(dev.lastPM25);
-        const pm25Text = fmtNum(dev.lastPM25);
-        const pm10Text = fmtNum(dev.lastPM10);
-        const pmStyle  = getPmStyle(pm25Num);
+      container.className = "grid";
+      container.innerHTML = filtered
+        .map((d) => {
+          const age = formatTimeAgo(d.dateObj);
+          let badgeClass = "badge-fresh";
+          let badgeText = "🟢 ปกติ (" + age.text + ")";
+          if (age.mins > 60) {
+            badgeClass = "badge-stale";
+            badgeText = "🔴 ขาดการติดต่อ (" + age.text + ")";
+          } else if (age.mins > 20) {
+            badgeClass = "badge-sleep";
+            badgeText = "💤 รอรอบถัดไป (" + age.text + ")";
+          }
 
-        let badgeClass = isOnline ? "st-online" : "st-offline";
-        let badgeText = isOnline ? "ออนไลน์" : "ออฟไลน์ / หลับ";
-        if (dev.otaHold) {
-          badgeClass = "st-ota";
-          badgeText = "ตั้งค้างรอ OTA แล้ว";
-        }
+          const cleanIp = escapeHtml(d.ip);
+          const baseUrl = "http://" + cleanIp;
+          const otaUrl = baseUrl + "/update";
+          const rssiDisplay = d.rssi !== null && !isNaN(d.rssi) ? d.rssi + " dBm" : "-";
 
-        const locName = dev.location ? escapeHtml(dev.location) : "⚠️ ยังไม่ระบุจุดติดตั้ง";
-        const safeId  = escapeHtml(dev.deviceId);
-        const rawIp   = String(dev.ip || "").trim();
-        const hasIp   = (rawIp !== "" && rawIp !== "0.0.0.0" && rawIp !== "-");
-        const ipText  = hasIp ? escapeHtml(rawIp) : "ยังไม่มี IP";
-
-        const webUrl   = hasIp ? ("http://" + encodeURI(rawIp) + "/") : "#";
-        const otaUrl   = dev.otaUrl ? encodeURI(dev.otaUrl) : (hasIp ? ("http://" + encodeURI(rawIp) + "/update") : "#");
-        const sheetUrl = dev.sheetUrl ? encodeURI(dev.sheetUrl) : (dev.sheetId ? ("https://docs.google.com/spreadsheets/d/" + encodeURIComponent(dev.sheetId)) : "#");
-
-        const holdBtnHtml = dev.otaHold
-          ? `<button class="btn-hold-off" onclick="toggleOtaHold('${safeId}', false, this)">❌ ยกเลิกค้างรอ OTA</button>`
-          : `<button class="btn-hold-on" onclick="toggleOtaHold('${safeId}', true, this)">⏳ สั่งค้างรอ OTA (รอบตื่นถัดไป)</button>`;
-
-        return `
-          <div class="card ${isOnline ? '' : 'offline'} ${dev.otaHold ? 'ota-armed' : ''}">
-            <div>
+          return `
+            <div class="device-card">
               <div class="card-top">
-                <span class="status-badge ${badgeClass}"><span class="dot"></span>${badgeText}</span>
-                <span class="sensor-badge">${escapeHtml(dev.sensor || "UNKNOWN")}</span>
-              </div>
-              <div class="loc-title">${locName}</div>
-              <div class="dev-id">MAC: ${safeId}</div>
-            </div>
-
-            <div class="pm-box">
-              <div class="pm-main-row">
                 <div>
-                  <span class="pm-val" style="color:${pmStyle.color};">${pm25Text}</span>
-                  <span class="pm-unit">µg/m³ (PM2.5)</span>
+                  <h2 class="loc-title">📍 ${escapeHtml(d.location)}</h2>
+                  <div class="dev-id">MAC: ${escapeHtml(d.deviceId || "-")}</div>
                 </div>
-                <span class="pm-level" style="background:${pmStyle.bg}; color:${pmStyle.color};">${pmStyle.label}</span>
+                <span class="badge ${badgeClass}">${badgeText}</span>
               </div>
-              <div class="pm-sub-row">
-                <span>PM1.0: <b>${pm1Text}</b> µg/m³</span>
-                <span>PM10: <b>${pm10Text}</b> µg/m³</span>
+
+              <div class="ip-row">
+                <span class="ip-text">${cleanIp || "ไม่มี IP"}</span>
+                <button class="btn-ghost" style="padding: 5px 9px; font-size: 12px;" onclick="copyText('${cleanIp}', 'IP')">📋 Copy IP</button>
               </div>
-            </div>
 
-            <table class="meta-table">
-              <tr>
-                <td>IP Address:</td>
-                <td>
-                  <b style="color:${hasIp ? '#38bdf8' : '#64748b'};">${ipText}</b>
-                  ${hasIp ? `<button class="copy-btn" onclick="copyIp('${ipText}', this)" title="คัดลอก IP">📋</button>` : ""}
-                </td>
-              </tr>
-              <tr><td>Wi-Fi / RSSI:</td><td>${escapeHtml(dev.ssid || "-")} (${dev.rssi !== "" ? dev.rssi + " dBm" : "-"})</td></tr>
-              <tr><td>ส่งล่าสุด:</td><td>${t.text} (${t.fullTime})</td></tr>
-            </table>
+              <div class="meta-grid">
+                <div class="meta-item">
+                  <span>เซ็นเซอร์</span>
+                  <strong>${escapeHtml(d.sensor)}</strong>
+                </div>
+                <div class="meta-item">
+                  <span>Wi-Fi / สัญญาณ</span>
+                  <strong>${escapeHtml(d.ssid)} (${rssiDisplay})</strong>
+                </div>
+                <div class="meta-item" style="grid-column: span 2;">
+                  <span>อัปเดตล่าสุดใน Sheet</span>
+                  <strong>${escapeHtml(d.lastUpdateText)}</strong>
+                </div>
+              </div>
 
-            <div class="card-actions-wrap">
-              ${holdBtnHtml}
               <div class="card-actions">
-                <a class="link-ota ${hasIp ? '' : 'link-disabled'}" href="${otaUrl}" target="_blank" rel="noopener">🚀 กด OTA${hasIp ? ' (' + ipText + ')' : ''}</a>
-                <a class="link-web ${hasIp ? '' : 'link-disabled'}" href="${webUrl}" target="_blank" rel="noopener">🌐 หน้าเว็บ</a>
-                <a class="link-sheet ${sheetUrl !== '#' ? '' : 'link-disabled'}" href="${sheetUrl}" target="_blank" rel="noopener" title="เปิด Sheet ของจุดติดตั้งนี้">📄 Sheet</a>
+                <a class="btn btn-ota" href="${otaUrl}" target="_blank" rel="noopener">⬆️ เปิดหน้า Web OTA (.bin Update)</a>
+                <a class="btn btn-primary" href="${baseUrl}/" target="_blank" rel="noopener">🖥️ เปิด Dashboard</a>
+                <button class="btn btn-ghost" onclick="copyText('${otaUrl}', 'ลิงก์ OTA')">🔗 Copy ลิงก์ OTA</button>
               </div>
             </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        })
+        .join("");
     }
 
-    function renderTable(filtered) {
-      const tbody = document.getElementById("deviceTableBody");
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">ไม่พบข้อมูลจุดติดตั้ง</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(dev => {
-        const t = formatTimeAgo(dev.lastUpdate);
-        const isOnline = t.diffMin <= ONLINE_THRESHOLD_MIN;
-        const safeId = escapeHtml(dev.deviceId);
-        const rawIp = String(dev.ip || "").trim();
-        const hasIp = (rawIp !== "" && rawIp !== "0.0.0.0" && rawIp !== "-");
-        const ipText = hasIp ? escapeHtml(rawIp) : "-";
-
-        const webUrl   = hasIp ? ("http://" + encodeURI(rawIp) + "/") : "#";
-        const otaUrl   = dev.otaUrl ? encodeURI(dev.otaUrl) : (hasIp ? ("http://" + encodeURI(rawIp) + "/update") : "#");
-        const sheetUrl = dev.sheetUrl ? encodeURI(dev.sheetUrl) : (dev.sheetId ? ("https://docs.google.com/spreadsheets/d/" + encodeURIComponent(dev.sheetId)) : "#");
-
-        let badgeClass = isOnline ? "st-online" : "st-offline";
-        let badgeText = isOnline ? "ออนไลน์" : "ออฟไลน์";
-        if (dev.otaHold) {
-          badgeClass = "st-ota";
-          badgeText = "รอ OTA";
-        }
-
-        const holdBtn = dev.otaHold
-          ? `<button class="btn-hold-off tbl-link" style="width:auto;" onclick="toggleOtaHold('${safeId}', false, this)">❌ ยกเลิก</button>`
-          : `<button class="btn-hold-on tbl-link" style="width:auto;" onclick="toggleOtaHold('${safeId}', true, this)">⏳ ค้าง OTA</button>`;
-
-        return `
-          <tr>
-            <td><span class="status-badge ${badgeClass}"><span class="dot"></span>${badgeText}</span></td>
-            <td><b>${escapeHtml(dev.location || "ยังไม่ระบุ")}</b><br><span class="dev-id">${safeId}</span></td>
-            <td><span class="sensor-badge">${escapeHtml(dev.sensor || "-")}</span></td>
-            <td style="font-family:monospace;">${fmtNum(dev.lastPM1)} / <b>${fmtNum(dev.lastPM25)}</b> / ${fmtNum(dev.lastPM10)}</td>
-            <td style="font-family:monospace; color:#38bdf8;"><b>${ipText}</b></td>
-            <td>${escapeHtml(dev.ssid || "-")} (${dev.rssi !== "" ? dev.rssi + " dBm" : "-"})</td>
-            <td>${t.text}<br><span class="dev-id">${t.fullTime}</span></td>
-            <td>
-              <div class="tbl-actions">
-                <a class="link-ota tbl-link ${hasIp ? '' : 'link-disabled'}" href="${otaUrl}" target="_blank" rel="noopener">🚀 OTA</a>
-                <a class="link-web tbl-link ${hasIp ? '' : 'link-disabled'}" href="${webUrl}" target="_blank" rel="noopener">🌐 เว็บ</a>
-                <a class="link-sheet tbl-link ${sheetUrl !== '#' ? '' : 'link-disabled'}" href="${sheetUrl}" target="_blank" rel="noopener">📄</a>
-                ${holdBtn}
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    setInterval(() => {
-      if (isBusyUpdating) return;
-      timerSec--;
-      if (timerSec <= 0) {
-        loadDevices();
-      } else {
-        document.getElementById("countdown").innerText = timerSec;
-      }
-    }, 1000);
-
-    window.onload = loadDevices;
+    window.onload = function () {
+      loadSheetData();
+      setInterval(loadSheetData, 30000);
+    };
   </script>
 </body>
 </html>
