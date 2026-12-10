@@ -22,6 +22,7 @@
     }
 
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       padding: 16px;
@@ -31,7 +32,10 @@
       font-size: 14px;
     }
 
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
 
     header {
       display: flex;
@@ -80,8 +84,17 @@
       padding: 12px 14px;
     }
 
-    .stat-label { color: var(--muted); font-size: 12px; }
-    .stat-val { font-size: 22px; font-weight: 700; margin-top: 4px; color: #fff; }
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 4px;
+      color: #fff;
+    }
 
     .toolbar {
       display: flex;
@@ -94,7 +107,8 @@
       border: 1px solid var(--border);
     }
 
-    input[type="text"], select {
+    input[type="text"],
+    select {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
@@ -104,10 +118,17 @@
       outline: none;
     }
 
-    input[type="text"] { flex: 1 1 240px; }
-    input[type="text"]:focus, select:focus { border-color: var(--accent); }
+    input[type="text"] {
+      flex: 1 1 240px;
+    }
 
-    button, .btn {
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    button,
+    .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -122,29 +143,66 @@
       transition: 0.15s ease;
       white-space: nowrap;
     }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { filter: brightness(1.1); }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
 
-    .btn-ota { background: var(--ota); color: #fff; }
-    .btn-ota:hover { background: var(--ota-hover); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
 
-    .btn-hold { background: #b08800; color: #fff; }
-    .btn-hold:hover { background: #d29922; }
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
 
-    .btn-cancel-hold { background: #da3633; color: #fff; }
-    .btn-cancel-hold:hover { background: #f85149; }
+    .btn-ota {
+      background: var(--ota);
+      color: #fff;
+    }
 
-    .btn-sheet { background: #238636; color: #fff; }
-    .btn-sheet:hover { background: #2ea043; }
+    .btn-ota:hover {
+      background: var(--ota-hover);
+    }
+
+    .btn-hold {
+      background: #b08800;
+      color: #fff;
+    }
+
+    .btn-hold:hover {
+      background: #d29922;
+    }
+
+    .btn-cancel-hold {
+      background: #da3633;
+      color: #fff;
+    }
+
+    .btn-cancel-hold:hover {
+      background: #f85149;
+    }
+
+    .btn-sheet {
+      background: #238636;
+      color: #fff;
+    }
+
+    .btn-sheet:hover {
+      background: #2ea043;
+    }
 
     .btn-ghost {
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
     }
-    .btn-ghost:hover { border-color: var(--muted); }
+
+    .btn-ghost:hover {
+      border-color: var(--muted);
+    }
 
     .grid {
       display: grid;
@@ -204,10 +262,29 @@
       border: 1px solid transparent;
     }
 
-    .badge-fresh { background: rgba(63, 185, 80, 0.15); color: var(--green); border-color: rgba(63, 185, 80, 0.4); }
-    .badge-sleep { background: rgba(47, 129, 247, 0.15); color: #79c0ff; border-color: rgba(47, 129, 247, 0.4); }
-    .badge-stale { background: rgba(248, 81, 73, 0.15); color: var(--red); border-color: rgba(248, 81, 73, 0.4); }
-    .badge-hold  { background: rgba(210, 153, 34, 0.2); color: #f2cc60; border-color: rgba(210, 153, 34, 0.6); }
+    .badge-fresh {
+      background: rgba(63, 185, 80, 0.15);
+      color: var(--green);
+      border-color: rgba(63, 185, 80, 0.4);
+    }
+
+    .badge-sleep {
+      background: rgba(47, 129, 247, 0.15);
+      color: #79c0ff;
+      border-color: rgba(47, 129, 247, 0.4);
+    }
+
+    .badge-stale {
+      background: rgba(248, 81, 73, 0.15);
+      color: var(--red);
+      border-color: rgba(248, 81, 73, 0.4);
+    }
+
+    .badge-hold {
+      background: rgba(210, 153, 34, 0.2);
+      color: #f2cc60;
+      border-color: rgba(210, 153, 34, 0.6);
+    }
 
     .ip-row {
       background: var(--bg);
@@ -237,8 +314,17 @@
       border-radius: 7px;
     }
 
-    .meta-item span { display: block; color: var(--muted); font-size: 11px; }
-    .meta-item strong { color: var(--text); font-weight: 600; word-break: break-all; }
+    .meta-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .meta-item strong {
+      color: var(--text);
+      font-weight: 600;
+      word-break: break-all;
+    }
 
     .sheet-id-box {
       font-family: monospace;
@@ -264,7 +350,11 @@
       margin-top: auto;
     }
 
-    .card-actions .span-2 { grid-column: span 2; padding: 10px; font-size: 13.5px; }
+    .card-actions .span-2 {
+      grid-column: span 2;
+      padding: 10px;
+      font-size: 13.5px;
+    }
 
     .notice {
       background: rgba(137, 87, 229, 0.12);
@@ -286,7 +376,6 @@
       border-radius: 10px;
     }
 
-    /* Modal สำหรับเพิ่ม/แก้ไข Sheet ID และจอง OTA */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -297,7 +386,11 @@
       justify-content: center;
       padding: 16px;
     }
-    .modal-backdrop.open { display: flex; }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
     .modal-box {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -307,11 +400,36 @@
       padding: 18px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
-    .modal-box h3 { margin: 0 0 12px 0; color: #fff; font-size: 16px; }
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 5px; }
-    .form-group input { width: 100%; font-family: monospace; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+    .modal-box h3 {
+      margin: 0 0 12px 0;
+      color: #fff;
+      font-size: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .form-group input {
+      width: 100%;
+      font-family: monospace;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
 
     #toast {
       position: fixed;
@@ -328,7 +446,10 @@
       transition: opacity 0.2s ease;
       z-index: 1100;
     }
-    #toast.show { opacity: 1; }
+
+    #toast.show {
+      opacity: 1;
+    }
   </style>
 </head>
 <body>
@@ -346,7 +467,7 @@
     </header>
 
     <div class="notice">
-      📌 <strong>การจองคิว OTA แยกตาม Sheet ID ของแต่ละเซ็นเซอร์:</strong> ทุกบอร์ดจะผูก <code>Device ID</code> คู่กับ <code>Sheet ID</code> (ชีตเก็บค่าฝุ่นของจุดนั้น) — สามารถกด <strong>✏️ แก้ไข Sheet ID</strong> เพื่อตรวจสอบหรือเปลี่ยนรหัสชีตก่อนกด <strong>📌 จองคิวค้างตื่นรอ OTA (5 นาที)</strong> เพื่อให้คำสั่งส่งตรงไปยังเซ็นเซอร์ตัวที่ต้องการได้ถูกต้อง
+      📌 <strong>การจองคิว OTA แยกตาม Sheet ID ของแต่ละเซ็นเซอร์:</strong> ทุกบอร์ดจะผูก <code>Device ID</code> คู่กับ <code>Sheet ID</code> (ชีตเก็บค่าฝุ่นของจุดนั้น) — สามารถกด <strong>✏️ แก้ไข ID</strong> เพื่อตรวจสอบหรือเปลี่ยนรหัสชีตก่อนกด <strong>📌 จองคิวค้างตื่นรอ OTA (5 นาที)</strong> เพื่อให้คำสั่งส่งตรงไปยังเซ็นเซอร์ตัวที่ต้องการได้ถูกต้อง
     </div>
 
     <div class="stats">
@@ -384,7 +505,7 @@
     <div id="deviceContainer" class="grid"></div>
   </div>
 
-  <!-- Modal แก้ไข Sheet ID / จองคิว OTA -->
+  <!-- Modal เพิ่ม/แก้ไข Sheet ID และจองคิว OTA -->
   <div id="otaModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 id="modalTitle">📌 ตั้งค่า Sheet ID และจองคิว OTA</h3>
@@ -416,9 +537,9 @@
 
   <script>
     // ====== CONFIG ======
-    const DIRECTORY_SHEET_ID   = "1A5Kg4-xpOfUCxw4o4QCZrPv3hrkYLCIlMKe64aplP7E";
-    const SHEET_NAME           = "ชีต1";
-    const FALLBACK_WEBAPP_URL  = "https://script.google.com/macros/s/AKfycbwxC_4fEzfrlQp62CdxcDXePIFwRnvXaW9HmrR4WFDCf_Zsk-eV5KFgMPsl-jJ92C33zQ/exec";
+    const DIRECTORY_SHEET_ID  = "1A5Kg4-xpOfUCxw4o4QCZrPv3hrkYLCIlMKe64aplP7E";
+    const SHEET_NAME          = "ชีต1";
+    const FALLBACK_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwxC_4fEzfrlQp62CdxcDXePIFwRnvXaW9HmrR4WFDCf_Zsk-eV5KFgMPsl-jJ92C33zQ/exec";
 
     let allDevices = [];
     let editingIndex = -1;
@@ -517,7 +638,6 @@
         return;
       }
 
-      // ถ้าจะจองคิว OTA แต่ยังไม่มี Sheet ID ให้เปิดหน้าต่างกรอก Sheet ID ก่อน
       if (holdState && !dev.sheetId) {
         showToast("กรุณาระบุ Sheet ID ของเซ็นเซอร์ตัวนี้ก่อนจองคิว OTA", true);
         openOtaModal(idx);
